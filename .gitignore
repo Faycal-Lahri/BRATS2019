@@ -1,0 +1,11 @@
+# Données volumineuses (BraTS 2019)
+archive.zip
+*.zip
+Data_Brats/
+*.nii
+*.nii.gz
+
+# Jupyter & Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc

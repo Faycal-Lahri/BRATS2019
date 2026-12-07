@@ -9,6 +9,13 @@
 \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
 \usepackage{setspace}
 \usepackage{graphicx}
+\graphicspath{{figures/}{./}}
+
+% ---------- Placement des figures et tableaux (éviter les pages vides) ----------
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{titlesec}
@@ -56,13 +63,13 @@ Segmentation de tumeurs cérébrales sur IRM : comparaison entre machine learnin
 
 % ----- Auteurs -----
 {\normalsize
-Lahri Faycal\textsuperscript{}, Rim El Barkaoui\textsuperscript{}, Mohammed Ali Khabbach\textsuperscript{}\par}
+Lahri Faycal, Rim El Barkaoui, Mohammed Ali Khabbach\par}
 
 \vspace{0.5cm}
 
 % ----- Affiliation -----
 {\small
-\textsuperscript{} Institut supérieur du Génie Appliqué, Casablanca, Maroc.\par}
+Institut supérieur du Génie Appliqué, Casablanca, Maroc.\par}
 
 \vspace{1.8cm}
 
@@ -97,12 +104,17 @@ la conclusion (meilleur modèle retenu) et l'interface développée.]
 
 % ---------------- Introduction ----------------
 \chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+\section*{Contexte}
 
 Les gliomes sont des tumeurs du cerveau qui se développent à partir des cellules gliales, les cellules de soutien du tissu nerveux. Pour les observer, le médecin utilise l'imagerie par résonance magnétique (IRM), qui fournit plusieurs images d'un même cerveau appelées séquences (T1, T1ce, T2 et FLAIR). Chaque séquence met en évidence des tissus différents : par exemple, la FLAIR rend visible l'œdème autour de la tumeur, et la T1ce montre sa partie active.
 
 Pour planifier un traitement et suivre l'évolution de la maladie, le médecin doit délimiter la tumeur et ses différentes zones sur les images : c'est la \textit{segmentation}. Cette tâche est le plus souvent réalisée à la main, coupe par coupe. Elle est longue, et le résultat peut varier d'un expert à l'autre.
 
 L'intelligence artificielle, et en particulier l'apprentissage profond (\textit{deep learning}), permet d'automatiser cette tâche. Le challenge BraTS (\textit{Brain Tumor Segmentation}) met chaque année à disposition de la communauté des IRM de gliomes annotées par des experts, ce qui permet de comparer les méthodes sur des données communes. Ce travail utilise l'édition 2019 de ce dataset. % À VÉRIFIER : ajoutez la référence BraTS avec \cite{...} une fois la bibliographie remplie.
+
+\section*{Problématique}
 
 La question centrale de ce travail est la suivante :
 
@@ -114,7 +126,7 @@ Elle se décompose en deux sous-questions. D'abord, que peut-on obtenir avec les
 
 \section*{Démarche}
 
-\textbf{Ce que signifie segmenter.} Segmenter une image consiste à attribuer une classe à \textit{chaque pixel}, et non une seule étiquette à l'image entière. Ici, le modèle doit indiquer, pour chaque pixel d'une coupe, s'il appartient au tissu sain (fond), au noyau nécrotique, à l'œdème ou à la tumeur rehaussée. Le résultat est un masque coloré, de même taille que l'image.
+\textbf{Ce que signifie segmenter.} Segmenter une image consiste à attribuer une classe à \textit{chaque pixel}, et non une seule étiquette à l'image entière. Ici, le modèle doit indiquer, pour chaque pixel d'une coupe, s'il appartient au tissu sain (fond), au noyau nécrotique, à l'œdème ou à la tumeur rehaussée. Le résultat est un masque de segmentation coloré, de même taille que l'image.
 
 \textbf{Deux familles de méthodes.} En machine learning classique (régression logistique, Random Forest, etc.), nous décrivons chaque pixel par des caractéristiques choisies à l'avance, ici ses intensités dans les quatre séquences, puis nous entraînons un modèle à prédire sa classe. Chaque pixel est alors classé presque isolément, sans tenir compte de la forme de la tumeur. En deep learning, le réseau reçoit l'image entière et apprend lui-même les caractéristiques utiles. Nous utilisons le U-Net, un réseau convolutif composé d'un encodeur, qui extrait le contexte de l'image, et d'un décodeur, qui reconstruit un masque précis grâce à des connexions de saut (\textit{skip connections}). Nous faisons l'hypothèse que cette capacité à exploiter le contexte donne de meilleures segmentations que le machine learning classique.
 
@@ -123,6 +135,8 @@ Elle se décompose en deux sous-questions. D'abord, que peut-on obtenir avec les
 
 \textbf{Périmètre.} 
 Par choix de ressources, le travail est réalisé en 2D, coupe par coupe. L'application développée est un outil de démonstration et ne constitue pas un dispositif médical.
+
+\section*{Objectifs}
 
 Ce travail poursuit six objectifs :
 \begin{enumerate}
@@ -133,6 +147,8 @@ Ce travail poursuit six objectifs :
   \item comparer les résultats avec les métriques Dice et IoU et retenir le meilleur modèle ;
   \item développer une interface qui affiche la segmentation à partir de l'IRM d'un patient.
 \end{enumerate}
+
+\section*{Contributions}
 
 Ce travail apporte :
 \begin{itemize}
@@ -145,22 +161,21 @@ Ce travail apporte :
 
 Le rapport comporte sept chapitres, organisés de manière progressive afin de présenter le travail réalisé, depuis les notions fondamentales jusqu'à la mise en œuvre de la solution.
 
-Le chapitre 1 présente le contexte médical, notamment les tumeurs cérébrales, ainsi que le dataset BraTS 2019 et ses principales caractéristiques.
+Le chapitre~1 présente le contexte médical, notamment les tumeurs cérébrales, ainsi que le dataset BraTS~2019 et ses principales caractéristiques.
 
-Le chapitre 2 expose les fondements théoriques et l’état de l’art. Il introduit les principales approches de segmentation d’images médicales et les techniques utilisées dans les travaux existants.
+Le chapitre~2 expose les fondements théoriques et l'état de l'art. Il introduit les principales approches de segmentation d'images médicales et les techniques utilisées dans les travaux existants.
 
-Le chapitre 3 décrit la méthodologie adoptée, en détaillant les étapes de nettoyage, de prétraitement, de découpage des données et le protocole d’évaluation retenu.
+Le chapitre~3 décrit la méthodologie adoptée, en détaillant les étapes de nettoyage, de prétraitement, de découpage des données et le protocole d'évaluation retenu.
 
-Le chapitre 4 présente les expérimentations en machine learning classique, qui servent de référence pour évaluer les performances des premières approches de segmentation.
+Le chapitre~4 présente les expérimentations en machine learning classique, qui servent de référence pour évaluer les performances des premières approches de segmentation.
 
-Le chapitre 5 présente les expérimentations en deep learning, en mettant l’accent sur les architectures utilisées, leur entraînement et leurs performances.
+Le chapitre~5 présente les expérimentations en deep learning, en mettant l'accent sur les architectures utilisées, leur entraînement et leurs performances.
 
-Le chapitre 6 compare l’ensemble des méthodes sur le jeu de test et discute les résultats obtenus. Il permet d’identifier les approches les plus performantes et leurs principales limites.
+Le chapitre~6 compare l'ensemble des méthodes sur le jeu de test et discute les résultats obtenus. Il permet d'identifier les approches les plus performantes et leurs principales limites.
 
-Le chapitre 7 présente l’interface de segmentation développée. Il décrit ses fonctionnalités et illustre son utilisation pour faciliter la visualisation des résultats.
+Le chapitre~7 présente l'interface de segmentation développée. Il décrit ses fonctionnalités et illustre son utilisation pour faciliter la visualisation des résultats.
 
-Enfin, le rapport se termine par une conclusion générale qui résume les principales réalisations du projet, présente les limites rencontrées et propose plusieurs perspectives d’amélioration pour de futurs travaux.
-\addcontentsline{toc}{chapter}{Introduction générale}
+Enfin, le rapport se termine par une conclusion générale qui résume les principales réalisations du projet, présente les limites rencontrées et propose plusieurs perspectives d'amélioration pour de futurs travaux.
 
 % ================= CHAPITRE 1 =================
 \chapter{Contexte médical et dataset BraTS 2019}
@@ -210,11 +225,11 @@ Dans le dataset BraTS 2019, quatre séquences principales sont utilisées :
 
 \end{itemize}
 
-La figure suivante présente un exemple des quatre séquences IRM d'un même patient. Elle permet de constater que chaque séquence offre une représentation différente du cerveau et met en évidence certaines caractéristiques de la tumeur.
+La figure~\ref{fig:irm_sequences} présente un exemple des quatre séquences IRM d'un même patient. Elle permet de constater que chaque séquence offre une représentation différente du cerveau et met en évidence certaines caractéristiques de la tumeur.
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.55\textwidth]{irm_sequences.png}
+    \includegraphics[width=0.8\textwidth]{irm_sequences.png}
     \caption{Exemple des quatre séquences IRM d'un même patient dans le dataset BraTS 2019 : T1, T1ce, T2 et FLAIR.}
     \label{fig:irm_sequences}
 \end{figure}
@@ -234,12 +249,12 @@ Dans le cas des tumeurs cérébrales, l'objectif est de localiser les différent
 
 Par exemple, une image IRM représente le cerveau avec ses différentes structures, tandis que le masque de segmentation indique précisément les zones correspondant à la tumeur. En superposant les deux images, il devient possible de visualiser les régions tumorales et leur emplacement dans le cerveau.
 
-La figure suivante illustre ce principe en présentant une image IRM accompagnée de son masque de segmentation. Les différentes couleurs permettent de distinguer les régions tumorales annotées.
+La figure~\ref{fig:segmentation} illustre ce principe en présentant une image IRM accompagnée de son masque de segmentation. Les différentes couleurs permettent de distinguer les régions tumorales annotées.
 
-\begin{figure}[htbp]
+\begin{figure}[htb]
     \centering
-    \includegraphics[width=0.55\textwidth]{segmentation.png}
-    \caption{Exemple de segmentation tumorale sur une coupe IRM : visualisation de l'image et du masque de référence.}
+    \includegraphics[width=0.8\textwidth]{segmentation.png}
+    \caption{Exemple de segmentation tumorale sur une coupe IRM : visualisation de l'image et du masque de segmentation de référence.}
     \label{fig:segmentation}
 \end{figure}
 
@@ -268,79 +283,22 @@ Pour développer et tester des modèles capables de segmenter automatiquement le
 
 C'est dans ce contexte qu'a été créé le challenge BraTS (\textit{Brain Tumor Segmentation}). Il s'agit d'un challenge scientifique international dont l'objectif est de permettre aux chercheurs de développer et de comparer différentes méthodes de segmentation automatique des tumeurs cérébrales.
 
-Dans ce projet, nous utilisons le dataset BraTS 2019. Ce jeu de données contient des images IRM de patients atteints de gliomes, accompagnées de masques indiquant les différentes régions tumorales. Il comprend des cas de gliomes de haut grade (HGG) et de bas grade (LGG).
+Dans ce projet, nous utilisons le dataset BraTS~2019. Ce jeu de données contient des images IRM de patients atteints de gliomes, accompagnées de masques de segmentation indiquant les différentes régions tumorales. Il comprend des cas de gliomes de haut grade (HGG) et de bas grade (LGG). Chaque patient dispose de quatre modalités IRM complémentaires (T1, T1ce, T2 et FLAIR) permettant d'étudier les différentes parties de la tumeur.
 
-Le dataset d'entraînement de BraTS 2019 contient 335 cas, répartis comme suit :
-
-\begin{itemize}
-    \item 259 cas de gliomes de haut grade (HGG).
-    \item 76 cas de gliomes de bas grade (LGG).
-\end{itemize}
-
-Il comprend également un ensemble de validation de 125 cas. Chaque patient dispose de quatre séquences IRM : T1, T1ce, T2 et FLAIR. Ces images fournissent des informations complémentaires permettant d'étudier les différentes parties de la tumeur.
-
-Les images sont accompagnées de masques de segmentation qui servent de référence pour entraîner les modèles et évaluer leurs performances. Ces masques permettent de distinguer trois principales composantes tumorales :
-
-\begin{itemize}
-
-    \item \textbf{NCR/NET (Necrotic and Non-Enhancing Tumor Core) :}
-    Cette région correspond à la partie nécrotique ou non rehaussée du noyau tumoral. La nécrose désigne une zone dans laquelle les cellules sont mortes.
-
-    \item \textbf{ED (Peritumoral Edema) :}
-    Cette région correspond à l'œdème situé autour de la tumeur. Elle représente les tissus cérébraux affectés par une accumulation anormale de liquide.
-
-    \item \textbf{ET (Enhancing Tumor) :}
-    Cette région correspond à la partie de la tumeur qui présente une prise de contraste après l'injection du produit utilisé lors de l'acquisition de l'IRM.
-
-\end{itemize}
-
-Dans les masques originaux de BraTS 2019, ces régions sont représentées par différentes valeurs numériques :
-
-\begin{itemize}
-    \item 0 : fond, correspondant aux zones qui ne font pas partie des régions tumorales annotées.
-    \item 1 : NCR/NET.
-    \item 2 : ED.
-    \item 4 : ET.
-\end{itemize}
-
-À partir de ces trois composantes, le challenge définit trois régions principales pour évaluer les résultats des modèles :
-
-\begin{itemize}
-
-    \item \textbf{WT (Whole Tumor) :}
-    Cette région représente l'ensemble de la tumeur. Elle comprend les trois composantes : NCR/NET, ED et ET.
-
-    \item \textbf{TC (Tumor Core) :}
-    Cette région représente le noyau tumoral. Elle comprend les régions NCR/NET et ET, sans inclure l'œdème.
-
-    \item \textbf{ET (Enhancing Tumor) :}
-    Cette région représente uniquement la partie de la tumeur qui présente une prise de contraste.
-
-\end{itemize}
-
-La figure suivante illustre les trois régions utilisées pour l'évaluation de la segmentation : la tumeur entière (WT), le noyau tumoral (TC) et la partie rehaussée (ET).
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{brats_regions.png}
-    \caption{Représentation des trois régions d'évaluation du challenge BraTS : WT, TC et ET.}
-    \label{fig:brats_regions}
-\end{figure}
-
-Ces trois régions permettent d'évaluer les modèles selon différents niveaux de segmentation : l'ensemble de la tumeur, son noyau et sa partie rehaussée.
-
-Le dataset BraTS 2019 constitue ainsi la base de travail de ce projet. Il permet d'entraîner les modèles de machine learning et de deep learning, puis de comparer leurs résultats à partir des masques de référence fournis avec les images.
+Le dataset BraTS~2019 constitue ainsi la base de travail de ce projet. Il permet d'entraîner les modèles de machine learning et de deep learning, puis de comparer leurs résultats à partir des masques de segmentation de référence fournis avec les images.
 
 
 \section{Composition, format et dimensions}
 
-Dans le cadre de ce projet, nous utilisons le dataset \textit{Brain Tumor Segmentation BraTS 2019}, téléchargé depuis la plateforme Kaggle sous le nom \texttt{Brain\_Tumor\_Segmentation\_BraTS\_2019}. Ce dataset est issu du challenge scientifique BraTS 2019, organisé dans le cadre de la conférence MICCAI. Il regroupe des examens IRM de patients atteints de gliomes, accompagnés de masques de segmentation réalisés par des spécialistes.
+Dans le cadre de ce projet, nous utilisons le dataset \textit{Brain Tumor Segmentation BraTS 2019}, téléchargé depuis la plateforme Kaggle sous le nom \texttt{Brain\_Tumor\_Segmentation\_BraTS\_2019} \textit{[à compléter : lien exact de la page Kaggle]}. Ce dataset est issu du challenge scientifique BraTS~2019, organisé dans le cadre de la conférence MICCAI. Il regroupe des examens IRM de patients atteints de gliomes, accompagnés de masques de segmentation réalisés par des spécialistes.
 
-La version utilisée dans ce projet contient 335 cas d'entraînement, répartis en deux catégories selon le grade de la tumeur :
+La version utilisée dans ce projet contient 335~cas d'entraînement annotés, répartis en deux catégories selon le grade de la tumeur :
 \begin{itemize}
-    \item 259 cas de gliomes de haut grade (HGG).
-    \item 76 cas de gliomes de bas grade (LGG).
+    \item 259~cas de gliomes de haut grade (HGG) ;
+    \item 76~cas de gliomes de bas grade (LGG).
 \end{itemize}
+
+Le challenge BraTS~2019 comprend également un ensemble de validation officiel de 125~cas. Toutefois, ces 125~cas ne disposent pas de masques de segmentation publics et ne sont donc pas utilisés dans ce travail. À la place, nous découpons nous-mêmes les 335~patients annotés en jeux d'entraînement, de validation et de test, en veillant à ce qu'un même patient ne soit pas présent dans plusieurs ensembles.
 
 Chaque patient dispose de quatre volumes IRM correspondant aux modalités T1, T1ce, T2 et FLAIR, ainsi que d'un masque de segmentation de référence. Les données sont organisées dans des dossiers distincts selon le grade tumoral, puis par identifiant de patient.
 
@@ -352,11 +310,11 @@ Chaque volume possède les dimensions suivantes :
 240 \times 240 \times 155
 \]
 
-Ces dimensions correspondent à 240 voxels en largeur, 240 voxels en hauteur et 155 coupes dans la troisième dimension. La résolution spatiale des données originales est de \(1 \times 1 \times 1\) mm$^3$ par voxel.
+Ces dimensions correspondent à 240~voxels en largeur, 240~voxels en hauteur et 155~coupes dans la troisième dimension. La résolution spatiale des données originales est de \(1 \times 1 \times 1\text{ mm}^3\) par voxel.
 
-Le tableau suivant résume la composition d'un cas du dataset :
+Le tableau~\ref{tab:brats_composition} résume la composition d'un cas du dataset :
 
-\begin{table}[htbp]
+\begin{table}[htb]
     \centering
     \caption{Composition d'un cas du dataset BraTS 2019 utilisé dans ce projet.}
     \label{tab:brats_composition}
@@ -364,36 +322,173 @@ Le tableau suivant résume la composition d'un cas du dataset :
         \toprule
         \textbf{Fichier} & \textbf{Contenu} & \textbf{Dimensions} \\
         \midrule
-        T1 & Séquence IRM T1 & $240 \times 240 \times 155$ \\
-        T1ce & Séquence IRM T1ce & $240 \times 240 \times 155$ \\
-        T2 & Séquence IRM T2 & $240 \times 240 \times 155$ \\
-        FLAIR & Séquence IRM FLAIR & $240 \times 240 \times 155$ \\
-        Segmentation & Masque de référence & $240 \times 240 \times 155$ \\
+        T1 & Modalité IRM T1 & $240 \times 240 \times 155$ \\
+        T1ce & Modalité IRM T1ce & $240 \times 240 \times 155$ \\
+        T2 & Modalité IRM T2 & $240 \times 240 \times 155$ \\
+        FLAIR & Modalité IRM FLAIR & $240 \times 240 \times 155$ \\
+        Segmentation & Masque de segmentation de référence & $240 \times 240 \times 155$ \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Les données du challenge BraTS ont déjà subi plusieurs opérations de prétraitement, notamment le recalage des différentes modalités dans un même espace anatomique, l'interpolation à une résolution commune et le retrait des structures externes au cerveau (\textit{skull stripping}). Ces opérations facilitent la correspondance entre les différentes séquences d'un même patient.
+Les données du challenge BraTS ont déjà subi plusieurs opérations de prétraitement, notamment le recalage des différentes modalités dans un même espace anatomique, l'interpolation à une résolution commune et le retrait des structures externes au cerveau (\textit{skull stripping}). Ces opérations facilitent la correspondance entre les différentes modalités d'un même patient.
 
-Dans ce projet, les volumes tridimensionnels sont exploités selon une approche de segmentation en deux dimensions (2D), coupe par coupe. Les quatre modalités sont utilisées conjointement comme données d'entrée des modèles, tandis que le masque correspondant sert de référence pour l'apprentissage et l'évaluation.
-
-Enfin, les 335 patients annotés constituent la base de nos expérimentations. Les ensembles d'entraînement, de validation et de test sont construits à partir de ces patients, en veillant à ce qu'un même patient ne soit pas présent dans plusieurs ensembles.
+Dans ce projet, les volumes tridimensionnels sont exploités selon une approche de segmentation en deux dimensions (2D), coupe par coupe. Les quatre modalités sont utilisées conjointement comme données d'entrée des modèles, tandis que le masque de segmentation correspondant sert de référence pour l'apprentissage et l'évaluation.
 
 
 \section{Modalités et masque de segmentation}   % CRUCIAL
+
 \subsection{Les quatre modalités}
+
+Comme présenté précédemment, chaque patient du dataset BraTS~2019 est décrit par quatre modalités IRM recalées dans le même espace anatomique : T1, T1ce, T2 et FLAIR. Chacune met en évidence des propriétés tissulaires complémentaires. Dans notre pipeline, ces quatre modalités sont empilées pour former une entrée à quatre canaux, ce qui permet aux modèles d'exploiter simultanément l'ensemble de l'information disponible pour chaque coupe.
+
 \subsection{Le masque de segmentation}
+
+Les images sont accompagnées d'un masque de segmentation de référence qui sert à entraîner les modèles et à évaluer leurs performances. Ces masques permettent de distinguer, en plus du tissu sain (fond), trois principales composantes tumorales :
+
+\begin{itemize}
+
+    \item \textbf{NCR/NET (\textit{Necrotic and Non-Enhancing Tumor Core}) :}
+    cette région correspond à la partie nécrotique ou non rehaussée du noyau tumoral. La nécrose désigne une zone dans laquelle les cellules sont mortes.
+
+    \item \textbf{ED (\textit{Peritumoral Edema}) :}
+    cette région correspond à l'œdème situé autour de la tumeur. Elle représente les tissus cérébraux affectés par une accumulation anormale de liquide.
+
+    \item \textbf{ET (\textit{Enhancing Tumor}) :}
+    cette région correspond à la partie de la tumeur qui présente une prise de contraste après l'injection du produit utilisé lors de l'acquisition de l'IRM.
+
+\end{itemize}
+
 \subsection{Labels et remap du label 4 vers 3}
+
+Dans les masques de segmentation originaux de BraTS~2019, ces régions sont représentées par les valeurs numériques suivantes : 0 pour le fond (zones qui ne font pas partie des régions tumorales annotées), 1 pour NCR/NET, 2 pour ED et 4 pour ET.
+
+On remarque que la valeur 3 est absente des masques originaux. Pour faciliter l'apprentissage des modèles de segmentation multi-classes (qui attendent des indices de classes contigus de 0 à 3), nous appliquons un remappage (\textit{remap}) qui transforme le label 4 en label 3. Le tableau~\ref{tab:labels_remap} résume cette correspondance.
+
+\begin{table}[htb]
+    \centering
+    \caption{Correspondance des labels avant et après le remappage du label 4 vers 3.}
+    \label{tab:labels_remap}
+    \begin{tabular}{ccll}
+        \toprule
+        \textbf{Label d'origine} & \textbf{Label après remap} & \textbf{Zone} & \textbf{Abréviation} \\
+        \midrule
+        0 & 0 & Tissu sain (fond) & Fond \\
+        1 & 1 & Noyau nécrotique et non rehaussé & NCR/NET \\
+        2 & 2 & Œdème péritumoral & ED \\
+        4 & 3 & Tumeur rehaussée & ET \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \section{Régions d'évaluation (WT, TC, ET)}
 
+À partir des trois composantes tumorales annotées, le challenge BraTS définit trois régions principales pour évaluer les résultats des modèles :
+
+\begin{itemize}
+
+    \item \textbf{WT (\textit{Whole Tumor}) :}
+    cette région représente l'ensemble de la tumeur. Elle comprend les trois composantes : NCR/NET, ED et ET.
+
+    \item \textbf{TC (\textit{Tumor Core}) :}
+    cette région représente le noyau tumoral. Elle comprend les composantes NCR/NET et ET, sans inclure l'œdème.
+
+    \item \textbf{ET (\textit{Enhancing Tumor}) :}
+    cette région représente uniquement la partie de la tumeur qui présente une prise de contraste.
+
+\end{itemize}
+
+Le tableau~\ref{tab:regions_eval} récapitule la composition en labels d'origine et la signification de ces trois régions. La figure~\ref{fig:brats_regions} illustre également ces trois régions utilisées pour l'évaluation de la segmentation : la tumeur entière (WT), le noyau tumoral (TC) et la partie rehaussée (ET).
+
+\begin{table}[htb]
+    \centering
+    \caption{Définition des trois régions d'évaluation du challenge BraTS~2019.}
+    \label{tab:regions_eval}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Région} & \textbf{Composition en labels (origine)} & \textbf{Signification} \\
+        \midrule
+        WT & $1 + 2 + 4$ & Tumeur entière (\textit{Whole Tumor}) \\
+        TC & $1 + 4$ & Noyau tumoral (\textit{Tumor Core}) \\
+        ET & $4$ & Tumeur rehaussée (\textit{Enhancing Tumor}) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\textwidth]{brats_regions.png}
+    \caption{Représentation des trois régions d'évaluation du challenge BraTS : WT, TC et ET.}
+    \label{fig:brats_regions}
+\end{figure}
+
+Ces trois régions permettent d'évaluer les modèles selon différents niveaux de segmentation : l'ensemble de la tumeur, son noyau et sa partie rehaussée.
+
 \section{Analyse exploratoire}                  % CRUCIAL
+
 \subsection{Visualisation des images}
+
+Avant de commencer l'entraînement des modèles, il est important d'examiner quelques exemples du dataset afin de mieux comprendre la nature des données utilisées. Cette première observation permet de visualiser les différentes modalités IRM ainsi que les masques de segmentation associés.
+
+Pour chaque patient, les quatre modalités (T1, T1ce, T2 et FLAIR) représentent la même région du cerveau, mais mettent en évidence des caractéristiques différentes des tissus. Leur observation simultanée permet de mieux comprendre l'intérêt de leur utilisation conjointe dans la segmentation tumorale.
+
+Les masques de segmentation permettent quant à eux de localiser les différentes régions de la tumeur. Chaque valeur du masque correspond à une classe particulière, conformément au codage présenté dans la section précédente. L'examen de ces images montre également que l'apparence et l'étendue des régions tumorales peuvent varier d'un patient à l'autre. Cette variabilité constitue un élément important à prendre en compte lors de la préparation des données et de l'entraînement des modèles. La figure~\ref{fig:analyse_exploratoire} présente un exemple des quatre modalités IRM (T1, T1ce, T2, FLAIR), du masque de segmentation associé et de sa superposition sur la modalité FLAIR pour un patient du dataset BraTS~2019.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.95\textwidth]{analyse_exploratoire_patient.png}
+    \caption{Exemple des quatre modalités IRM (T1, T1ce, T2, FLAIR), du masque de segmentation et de sa superposition sur FLAIR pour un patient du dataset BraTS~2019.}
+    \label{fig:analyse_exploratoire}
+\end{figure}
+
 \subsection{Déséquilibre des classes}
+
+Le dataset BraTS~2019 présente un déséquilibre entre les différentes classes de segmentation. En effet, les pixels appartenant au fond sont beaucoup plus nombreux que ceux correspondant aux régions tumorales.
+
+Les masques de segmentation contiennent quatre classes : le fond (label 0), la région NCR/NET (label 1), l'œdème (label 2) et la tumeur rehaussée (label 4 d'origine). Cependant, ces classes ne sont pas représentées dans les mêmes proportions. Les régions tumorales occupent généralement une partie limitée de l'image par rapport au fond. De plus, les trois composantes tumorales ne présentent pas nécessairement la même proportion : certaines régions peuvent être beaucoup moins représentées que les autres.
+
+Ce déséquilibre constitue une difficulté pour l'apprentissage des modèles. En effet, un modèle peut avoir tendance à privilégier la classe majoritaire, c'est-à-dire le fond, au détriment des régions tumorales moins représentées. Il est donc important d'étudier la répartition des classes avant l'entraînement afin de mieux comprendre les caractéristiques des données et d'adapter les méthodes utilisées. La figure~\ref{fig:desequilibre_classes} illustre cette répartition calculée sur l'ensemble des 335~masques de segmentation du dataset BraTS~2019.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.8\textwidth]{desequilibre_classes.png}
+    \caption{Répartition des classes dans les masques de segmentation du dataset BraTS~2019 (335~patients, échelle logarithmique).}
+    \label{fig:desequilibre_classes}
+\end{figure}
+
 \subsection{Conséquences pour la méthode}
 
+Le déséquilibre des classes observé dans le dataset doit être pris en compte lors du développement des modèles de segmentation.
+
+Tout d'abord, un modèle peut obtenir une bonne précision globale en prédisant principalement la classe majoritaire, sans pour autant identifier correctement les régions tumorales. Il est donc nécessaire d'utiliser des métriques adaptées à la segmentation, notamment le coefficient de Dice et l'indice IoU, qui permettent de mesurer le chevauchement entre les régions prédites et les masques de segmentation de référence.
+
+Ensuite, les deux approches étudiées dans ce projet présentent des caractéristiques différentes. Le machine learning classique repose sur l'analyse des caractéristiques de chaque pixel, notamment ses intensités dans les quatre modalités IRM. Le deep learning, avec l'architecture U-Net, permet quant à lui d'exploiter les informations spatiales et le contexte local de l'image.
+
+Enfin, le traitement des données et le choix des fonctions de perte doivent tenir compte de la présence de classes minoritaires. Des stratégies adaptées peuvent être envisagées afin d'améliorer la détection des différentes régions tumorales. Ces observations justifient la comparaison entre les méthodes de machine learning classique et le deep learning, qui sera présentée dans les chapitres expérimentaux suivants.
+
 \section{Limites du dataset}
+
+Malgré son intérêt pour le développement de méthodes de segmentation automatique, le dataset BraTS~2019 présente certaines limites qu'il est important de prendre en compte dans le cadre de ce projet.
+
+Tout d'abord, le nombre de cas annotés reste limité par rapport à la diversité des situations pouvant être rencontrées dans la pratique médicale. Les 335~cas disponibles ne représentent pas nécessairement toutes les formes et toutes les caractéristiques des tumeurs cérébrales.
+
+Ensuite, les régions tumorales présentent une certaine variabilité d'un patient à l'autre. Leur taille, leur forme et leur localisation peuvent être différentes, ce qui rend leur identification plus difficile pour les modèles de segmentation.
+
+Le dataset présente également un déséquilibre entre les classes. Certaines régions tumorales occupent une proportion beaucoup plus faible des images que le fond, ce qui peut compliquer leur apprentissage et leur détection.
+
+Une autre limite concerne la généralisation des modèles. Les images du dataset ont été préparées selon un protocole commun, mais les examens IRM réalisés dans d'autres établissements peuvent présenter des différences liées aux appareils utilisés et aux conditions d'acquisition. Les performances obtenues sur BraTS~2019 ne garantissent donc pas les mêmes résultats sur des données provenant d'autres sources.
+
+Enfin, le choix d'une approche de segmentation en deux dimensions (2D), coupe par coupe, constitue une limite méthodologique de ce projet. Cette approche facilite le traitement des images, mais elle ne prend pas directement en compte l'ensemble des relations spatiales entre les différentes coupes d'un volume cérébral.
+
+Malgré ces limites, BraTS~2019 constitue une base de données adaptée à l'étude et à la comparaison des méthodes de segmentation tumorale. Il permet de travailler sur des images multimodales accompagnées de masques de segmentation de référence, dans des conditions communes pour les différentes expérimentations.
+
 \section{Conclusion du chapitre}
+
+Dans ce chapitre, nous avons présenté le contexte médical de notre projet ainsi que les principales caractéristiques du dataset BraTS~2019. Nous avons notamment introduit les gliomes, le rôle de l'imagerie par résonance magnétique et l'intérêt des quatre modalités T1, T1ce, T2 et FLAIR pour l'observation des tumeurs cérébrales.
+
+Nous avons également étudié la structure du dataset, les différentes classes présentes dans les masques de segmentation et les trois principales régions d'évaluation : WT, TC et ET. L'analyse exploratoire a permis de mettre en évidence certaines caractéristiques des données, notamment la variabilité des régions tumorales et le déséquilibre entre les classes. Ces éléments constituent une base nécessaire pour comprendre les difficultés liées à la segmentation automatique des tumeurs cérébrales.
+
+Le chapitre suivant sera consacré aux fondements théoriques et aux principales méthodes de segmentation, en particulier les approches de machine learning classique et de deep learning utilisées dans ce projet.
 
 % ================= CHAPITRE 2 =================
 \chapter{Fondements théoriques et état de l'art}
@@ -489,5 +584,12 @@ Enfin, les 335 patients annotés constituent la base de nos expérimentations. L
 \chapter*{Conclusion générale et perspectives}
 \addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
 
+\chapter*{Bibliographie}
+\addcontentsline{toc}{chapter}{Bibliographie}
+% À compléter : ajouter les références bibliographiques (challenge BraTS, U-Net, U-Net++, etc.).
+
+\chapter*{Annexes}
+\addcontentsline{toc}{chapter}{Annexes}
+% À compléter : ajouter les annexes éventuelles (figures supplémentaires, extraits de code, etc.).
 
 \end{document}
