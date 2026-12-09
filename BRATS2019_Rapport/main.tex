@@ -576,7 +576,7 @@ Le chapitre suivant sera consacré aux fondements théoriques et à l'état de l
 
 Le \textit{machine learning}, ou apprentissage automatique, est une branche de l'intelligence artificielle qui permet à un système informatique d'apprendre des relations à partir de données, afin de réaliser des prédictions ou de prendre des décisions sans être explicitement programmé pour chaque situation. Contrairement à une approche fondée uniquement sur des règles définies manuellement, un algorithme d'apprentissage automatique construit un modèle à partir d'exemples.
 
-Dans le cadre de la segmentation des tumeurs cérébrales, le machine learning peut être utilisé pour associer les informations extraites des images IRM à des classes représentant les différentes régions du cerveau. L'objectif est ainsi d'apprendre à distinguer les pixels appartenant au fond de l'image de ceux correspondant aux différentes composantes tumorales.
+Dans le cadre de la segmentation des tumeurs cérébrales, le machine learning peut être utilisé pour associer les informations extraites des images IRM à des classes représentant les différentes régions du cerveau. L'objectif est ainsi d'apprendre à distinguer les pixels appartenant à l'arrière-plan de ceux correspondant aux différentes composantes tumorales.
 
 \subsection{Apprentissage supervisé}
 
@@ -680,11 +680,11 @@ Cette limitation motive l'étude des méthodes de deep learning, en particulier 
 
 Le \textit{deep learning}, ou apprentissage profond, constitue une branche du machine learning fondée sur l'utilisation de réseaux de neurones artificiels comportant plusieurs couches de calcul. Ces réseaux sont capables d'apprendre automatiquement des caractéristiques de plus en plus complexes à partir des données d'entrée.
 
-Contrairement à une approche fondée uniquement sur des règles définies manuellement, un algorithme d'apprentissage automatique construit un modèle à partir d'exemples. Dans le cadre des méthodes classiques de machine learning présentées précédemment, ces approches reposent notamment sur l'utilisation de caractéristiques définies à partir des intensités des pixels, alors que le deep learning permet d'apprendre directement des représentations pertinentes à partir des images. Cette capacité est particulièrement intéressante pour l'analyse des images médicales, dont les structures peuvent présenter des formes, des dimensions et des intensités variables.
+Contrairement aux méthodes classiques de machine learning, qui reposent souvent sur des caractéristiques définies ou extraites séparément, le deep learning permet d'apprendre directement des représentations pertinentes à partir des images. Cette capacité est particulièrement intéressante pour l'analyse des images médicales, dont les structures peuvent présenter des formes, des dimensions et des intensités variables.
 
-Dans le cadre de ce projet, le deep learning sera étudié comme une seconde approche de segmentation des tumeurs cérébrales à partir du dataset BraTS~2019. L'objectif est d'utiliser un réseau de neurones convolutif capable d'analyser les différentes modalités IRM et de produire automatiquement un masque de segmentation multiclasse.
+Dans le cadre de ce projet, le deep learning constitue une seconde approche de segmentation des tumeurs cérébrales à partir du dataset BraTS~2019. L'objectif est d'utiliser un réseau de neurones convolutif capable d'analyser les différentes modalités IRM et de produire automatiquement un masque de segmentation multiclasse.
 
-Les réseaux de neurones convolutifs (\textit{Convolutional Neural Networks}, CNN) constituent ainsi une base importante pour comprendre les architectures de segmentation qui seront étudiées dans la section suivante, notamment U-Net et U-Net++~\cite{magadza2021}.
+Les réseaux de neurones convolutifs (\textit{Convolutional Neural Networks}, CNN) constituent ainsi une base importante pour comprendre l'architecture de segmentation U-Net qui sera étudiée dans la section suivante~\cite{magadza2021}.
 
 \subsection{Neurone artificiel et entraînement d'un réseau}
 
@@ -855,198 +855,250 @@ Plusieurs méthodes peuvent être utilisées pour limiter le surapprentissage :
 
 Dans le cadre de la segmentation des tumeurs cérébrales, il est donc essentiel de surveiller les performances du modèle sur des patients qui n'ont pas été utilisés pendant son entraînement. La séparation des données doit être réalisée au niveau des patients afin d'éviter qu'un même patient soit représenté dans plusieurs ensembles.
 
-En définitive, le deep learning offre des possibilités importantes pour la segmentation automatique des images médicales, notamment grâce à sa capacité à apprendre des caractéristiques spatiales complexes. Les mécanismes de neurones artificiels, de convolution et de pooling constituent ainsi les fondements des architectures modernes de segmentation. Les principales architectures adaptées à cette tâche, notamment U-Net et U-Net++, seront étudiées dans la section suivante.
+En définitive, le deep learning offre des possibilités importantes pour la segmentation automatique des images médicales, notamment grâce à sa capacité à apprendre des caractéristiques spatiales complexes. Les mécanismes de neurones artificiels, de convolution et de pooling constituent ainsi les fondements des architectures modernes de segmentation. L'architecture U-Net, retenue dans ce projet, sera présentée dans la section suivante.
+
+% =========================================================
+% 2.3 ARCHITECTURES DE SEGMENTATION
+% =========================================================
 
 \section{Architectures de segmentation}         % CRUCIAL
+\label{sec:architectures_segmentation}
 
-Les méthodes de segmentation des images médicales reposent sur différentes architectures d'apprentissage automatique capables d'identifier et de délimiter les structures d'intérêt. Contrairement à une classification classique, qui attribue une étiquette globale à une image, la segmentation consiste à déterminer la classe de chaque pixel afin de produire une carte représentant les différentes régions présentes dans l'image.
+La segmentation d'images médicales consiste à attribuer une catégorie à chaque pixel ou voxel d'une image afin de délimiter les différentes structures présentes. Contrairement à une tâche de classification classique, qui cherche généralement à attribuer une seule étiquette à une image entière, la segmentation doit fournir une prédiction spatiale détaillée.
 
-Dans le domaine de l'imagerie cérébrale, cette approche permet notamment de localiser les différentes composantes d'une tumeur à partir des images de résonance magnétique (IRM). Plusieurs architectures de réseaux de neurones convolutifs ont été proposées pour répondre à cette problématique, parmi lesquelles U-Net et ses variantes.
+Dans le domaine de l'imagerie cérébrale, cette opération permet notamment de localiser les différentes régions d'une tumeur à partir des images IRM. Les réseaux de neurones convolutifs sont particulièrement adaptés à cette tâche, car ils peuvent apprendre à la fois les caractéristiques visuelles locales et les relations spatiales présentes dans les images.
 
-Cette section présente tout d'abord la distinction entre classification et segmentation, puis décrit le fonctionnement de U-Net et de son évolution U-Net++. Enfin, elle compare les approches de segmentation 2D et 3D afin de justifier le choix architectural retenu dans ce projet.
+Parmi les architectures proposées pour la segmentation biomédicale, U-Net occupe une place importante. Elle repose sur une structure encodeur-décodeur associée à des connexions de saut, permettant de combiner des informations de haut niveau avec des détails spatiaux fins~\cite{ronneberger2015}.
 
 \subsection{De la classification à la segmentation}
 
-La classification d'images consiste à attribuer une catégorie globale à une image en fonction de son contenu. Dans le contexte de l'imagerie cérébrale, un modèle de classification peut, par exemple, déterminer si une image présente ou non une anomalie tumorale. Cependant, cette approche ne fournit pas directement la localisation précise de la région concernée.
+La classification et la segmentation sont deux tâches distinctes en vision par ordinateur.
 
-La segmentation d'images constitue une approche plus détaillée. Elle consiste à attribuer une classe à chaque pixel de l'image afin de produire une carte de segmentation. Cette dernière permet de distinguer les différentes régions présentes et de délimiter précisément leur étendue spatiale. Les réseaux entièrement convolutifs (\textit{Fully Convolutional Networks}) ont notamment contribué au développement de la segmentation sémantique en permettant de produire des prédictions au niveau des pixels~\cite{long2015}.
+En classification d'images, le modèle reçoit une image en entrée et cherche à prédire une catégorie globale. Par exemple, dans le domaine médical, il peut déterminer si une image présente ou non une anomalie. La sortie du modèle correspond alors à une classe ou à un ensemble de probabilités associées aux différentes catégories.
 
-Dans le cadre de ce projet, l'objectif est de réaliser une segmentation multiclasse des tumeurs cérébrales à partir du dataset BraTS~2019. Les quatre modalités IRM disponibles, à savoir T1, T1ce, T2 et FLAIR, sont utilisées comme données d'entrée du modèle. Pour chaque coupe 2D, ces modalités sont empilées afin de former une représentation multicanale.
+En revanche, la segmentation consiste à attribuer une classe à chaque pixel de l'image. Le résultat est donc une carte dans laquelle chaque position spatiale possède une étiquette. Cette approche permet de délimiter précisément les régions d'intérêt.
 
-Le modèle doit attribuer à chaque pixel l'une des quatre classes suivantes :
+Dans notre projet, l'objectif n'est pas simplement de déterminer si une tumeur est présente dans une image IRM. Il s'agit de localiser les différentes composantes tumorales en produisant un masque de segmentation multiclasse.
 
+Le problème peut être représenté comme une fonction :
+
+\[
+f : X \longrightarrow Y
+\]
+
+où :
 \begin{itemize}
-    \item Classe 0 : arrière-plan ;
-    \item Classe 1 : NCR/NET, correspondant à la nécrose et au tissu tumoral non rehaussé ;
-    \item Classe 2 : œdème (ED) ;
-    \item Classe 3 : tumeur rehaussée (ET).
+    \item \(X\) représente l'image IRM d'entrée composée des quatre modalités ;
+    \item \(Y\) représente la carte de segmentation prédite par le modèle.
 \end{itemize}
 
-La classe 3 correspond au label original 4 du masque BraTS, qui est remappé afin d'obtenir une représentation continue des quatre classes, de 0 à 3.
-
-Pendant l'entraînement, les prédictions du modèle sont comparées au masque de segmentation de référence fourni par le dataset. Cette comparaison permet de calculer une fonction de perte utilisée pour ajuster les paramètres du réseau. En revanche, lors de la prédiction sur de nouvelles données, seules les quatre modalités IRM sont nécessaires. Le masque de référence n'est donc pas fourni en entrée du modèle.
-
-Ainsi, contrairement à la classification, qui produit une étiquette globale, la segmentation permet d'obtenir une carte spatiale indiquant la catégorie attribuée à chaque pixel.
-
-\subsection{Architecture U-Net}
-
-U-Net est une architecture de réseau de neurones convolutif proposée par Ronneberger et ses collaborateurs en 2015 pour la segmentation d'images biomédicales~\cite{ronneberger2015}. Elle repose sur une structure caractéristique en forme de U, composée de deux chemins complémentaires : un chemin contractant appelé encodeur et un chemin expansif appelé décodeur.
-
-\paragraph{Chemin contractant (encodeur) :}
-
-L'encodeur a pour objectif d'extraire progressivement les caractéristiques pertinentes de l'image d'entrée. Il est constitué de plusieurs blocs de convolutions successives, généralement accompagnées d'une fonction d'activation ReLU.
-
-Entre les différents niveaux, des opérations de sous-échantillonnage, notamment le Max Pooling, permettent de réduire progressivement la résolution spatiale des cartes de caractéristiques. Cette réduction permet au réseau d'élargir son champ réceptif et d'extraire des informations de plus en plus abstraites.
-
-\paragraph{Chemin expansif (décodeur) :}
-
-Le décodeur permet de reconstruire progressivement la résolution spatiale afin de produire une segmentation détaillée. Il utilise des opérations de suréchantillonnage pour augmenter la dimension des cartes de caractéristiques, suivies de nouvelles convolutions permettant de combiner et d'affiner les informations extraites.
-
-Cette étape est essentielle pour retrouver la localisation précise des structures présentes dans l'image.
-
-\paragraph{Connexions de saut :}
-
-Une caractéristique fondamentale de U-Net réside dans ses connexions de saut, également appelées \textit{skip connections}. Elles relient les différents niveaux de l'encodeur aux niveaux correspondants du décodeur.
-
-Ces connexions permettent de transmettre directement des informations spatiales issues de l'encodeur vers le décodeur. Les caractéristiques ainsi récupérées sont combinées avec celles obtenues lors du suréchantillonnage. Ce mécanisme contribue à préserver les détails spatiaux nécessaires à une délimitation plus précise des régions segmentées.
-
-\paragraph{Application au projet :}
-
-Dans ce travail, une architecture U-Net 2D est retenue pour la segmentation des tumeurs cérébrales. Pour chaque coupe, les quatre modalités IRM du dataset BraTS~2019 sont empilées afin de constituer une entrée multicanale représentée par :
+Pour une approche 2D, l'entrée du réseau possède la forme :
 
 \[
 X \in \mathbb{R}^{H \times W \times 4}
 \]
 
-où $H$ et $W$ représentent respectivement la hauteur et la largeur de la coupe, tandis que les quatre canaux correspondent aux modalités T1, T1ce, T2 et FLAIR.
+Les quatre canaux correspondent respectivement aux modalités T1, T1ce, T2 et FLAIR.
 
-En sortie, le réseau produit quatre cartes de scores, chacune correspondant à une classe de segmentation. La sélection de la classe ayant le score le plus élevé pour chaque pixel, généralement réalisée à l'aide de l'opération \textit{Argmax}, permet d'obtenir une carte de segmentation finale :
+La sortie attendue est une carte contenant quatre classes :
 
 \[
-\hat{Y} \in \{0,1,2,3\}^{H \times W}
+Y \in \{0,1,2,3\}^{H \times W}
 \]
 
-Le masque de référence intervient uniquement pendant l'entraînement pour calculer la fonction de perte et guider l'apprentissage du réseau. Il est également utilisé pour évaluer les prédictions obtenues.
+Chaque pixel est donc associé à l'une des catégories suivantes : arrière-plan, NCR/NET, œdème ou tumeur rehaussée par le contraste.
 
-La figure~\ref{fig:unet_2d_brats} présente le principe de fonctionnement de l'architecture U-Net 2D adaptée aux quatre modalités IRM de BraTS~2019.
+Il est important de distinguer les données d'entrée des annotations de référence. Les quatre modalités IRM sont fournies au réseau, tandis que le masque de segmentation est utilisé uniquement pendant l'entraînement pour calculer l'erreur entre la prédiction et la vérité terrain. Lors de l'utilisation du modèle sur un nouveau patient, seules les modalités IRM sont nécessaires pour produire une segmentation.
+
+\subsection{Architecture U-Net}
+
+U-Net est une architecture de réseau de neurones convolutif initialement proposée par Ronneberger, Fischer et Brox en 2015 pour la segmentation d'images biomédicales. Elle a été conçue afin de produire des segmentations précises, même lorsque les ensembles de données annotées sont relativement limités~\cite{ronneberger2015}.
+
+Son nom provient de sa structure générale en forme de U, composée de deux parties principales : un chemin contractant, appelé encodeur, et un chemin expansif, appelé décodeur.
+
+\subsubsection*{L'encodeur}
+
+L'encodeur constitue la partie descendante de l'architecture. Son rôle est d'extraire progressivement les caractéristiques importantes de l'image d'entrée.
+
+Il est généralement composé de blocs successifs comprenant des convolutions, des fonctions d'activation et des opérations de réduction de dimension spatiale, telles que le Max Pooling.
+
+Au fur et à mesure que les données traversent l'encodeur, la résolution spatiale diminue, tandis que le nombre de cartes de caractéristiques augmente généralement. Le réseau peut ainsi apprendre des informations de plus en plus abstraites.
+
+Dans le cadre de notre projet, l'encodeur analyse les informations provenant des quatre modalités IRM afin d'identifier des caractéristiques pertinentes pour distinguer les différentes régions cérébrales.
+
+\subsubsection*{Le décodeur}
+
+Le décodeur constitue la partie ascendante de l'architecture. Son objectif est de reconstruire progressivement une représentation spatiale de résolution élevée afin de produire une segmentation pixel par pixel.
+
+Il utilise des opérations de suréchantillonnage (\textit{upsampling}) ou des convolutions transposées pour augmenter progressivement les dimensions spatiales des cartes de caractéristiques.
+
+Cette étape permet de retrouver une résolution proche de celle de l'image initiale et de localiser les structures détectées par le réseau.
+
+\subsubsection*{Les connexions de saut (Skip Connections)}
+
+L'une des principales caractéristiques de U-Net repose sur les connexions de saut, également appelées \textit{skip connections}.
+
+Ces connexions relient directement certaines couches de l'encodeur aux couches correspondantes du décodeur. Elles permettent de transmettre des informations spatiales détaillées qui pourraient être perdues lors des opérations successives de réduction de résolution.
+
+Le décodeur peut ainsi combiner :
+\begin{itemize}
+    \item les informations sémantiques extraites par les couches profondes de l'encodeur ;
+    \item les détails spatiaux conservés par les couches moins profondes.
+\end{itemize}
+
+Cette combinaison est particulièrement intéressante pour la segmentation médicale, car les limites des structures tumorales peuvent être difficiles à distinguer et nécessitent une localisation précise.
+
+\subsubsection*{Adaptation de U-Net au projet BraTS 2019}
+
+Dans ce projet, l'architecture U-Net est envisagée dans une version bidimensionnelle (U-Net 2D), adaptée aux quatre modalités du dataset BraTS~2019.
+
+Pour chaque coupe étudiée, les images T1, T1ce, T2 et FLAIR sont associées afin de former une entrée à quatre canaux :
+
+\[
+X \in \mathbb{R}^{H \times W \times 4}
+\]
+
+Le réseau traite simultanément ces quatre canaux afin d'extraire les caractéristiques utiles à la segmentation.
+
+La couche de sortie produit quatre cartes de scores, une pour chaque classe :
+
+\[
+Z \in \mathbb{R}^{H \times W \times 4}
+\]
+
+Une fonction Softmax peut ensuite transformer ces scores en probabilités. Pour chaque pixel, la classe prédite est déterminée en sélectionnant la probabilité la plus élevée :
+
+\[
+\hat{y}_{i,j}
+=
+\underset{c \in \{0,1,2,3\}}{\operatorname{argmax}}
+\; p_{i,j,c}
+\]
+
+où \(p_{i,j,c}\) représente la probabilité attribuée à la classe \(c\) pour le pixel de coordonnées \((i,j)\).
+
+Le résultat est une carte de segmentation dans laquelle chaque pixel est associé à une classe. Les différentes coupes peuvent ensuite être regroupées dans leur ordre spatial afin de reconstruire une segmentation volumique.
+
+Durant l'entraînement, la prédiction est comparée au masque de référence correspondant à la coupe traitée. Cette comparaison permet de calculer une fonction de perte et d'ajuster les paramètres du réseau par rétropropagation.
+
+La figure~\ref{fig:unet_2d_brats} présente le principe de l'architecture U-Net 2D adaptée à notre problématique.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{unet_2d_brats.png}
-    \caption{Architecture de U-Net 2D adaptée à la segmentation multiclasse des tumeurs cérébrales à partir des quatre modalités IRM de BraTS 2019.}
+    \includegraphics[width=\textwidth]{unet_2d_brats.png}
+    \caption{Architecture U-Net 2D adaptée à la segmentation multiclasse des tumeurs cérébrales à partir des quatre modalités IRM de BraTS 2019.}
     \label{fig:unet_2d_brats}
     \vspace{0.2cm}
     {\footnotesize Source : réalisation personnelle.}
 \end{figure}
 
-Cette architecture permet ainsi de combiner les informations extraites à différentes échelles spatiales afin de produire une segmentation pixel par pixel des régions cérébrales.
-
-\subsection{Architecture U-Net++}
-
-U-Net++ est une évolution de l'architecture U-Net proposée par Zhou et ses collaborateurs. Elle conserve le principe général d'un encodeur et d'un décodeur, mais introduit une organisation plus élaborée des connexions entre ces deux parties~\cite{zhou2018unetplusplus}.
-
-Dans U-Net classique, les connexions de saut transmettent directement les cartes de caractéristiques de l'encodeur vers les niveaux correspondants du décodeur. U-Net++ modifie ce mécanisme en introduisant des chemins de connexion imbriqués et denses, appelés \textit{nested dense skip pathways}.
-
-Ces chemins intègrent des blocs de convolutions supplémentaires afin de transformer progressivement les caractéristiques avant leur fusion avec celles du décodeur. L'objectif est de réduire l'écart entre les caractéristiques extraites à différents niveaux du réseau et de faciliter leur combinaison.
-
-U-Net++ intègre également un mécanisme appelé \textit{deep supervision}. Celui-ci permet de superviser plusieurs sorties intermédiaires du réseau pendant l'entraînement, au lieu de se limiter uniquement à la sortie finale. Les auteurs ont étudié cette architecture sur plusieurs tâches de segmentation médicale et ont présenté des résultats comparatifs avec U-Net~\cite{zhou2020unetplusplus}.
-
-Malgré ces améliorations, U-Net++ présente une structure plus complexe que l'architecture originale. L'ajout de connexions et de blocs de convolutions supplémentaires peut augmenter les besoins en calcul et en mémoire.
-
-Dans le cadre de ce projet, U-Net++ est présenté comme une architecture alternative permettant d'illustrer les évolutions possibles de U-Net. L'architecture retenue pour l'approche Deep Learning reste toutefois U-Net 2D, afin de privilégier une première implémentation plus simple et plus accessible.
+L'architecture U-Net constitue ainsi le modèle de deep learning retenu pour l'étude dans ce projet. Elle permet d'exploiter les informations spatiales des images tout en conservant les détails nécessaires à la délimitation des régions tumorales.
 
 \subsection{Approches 2D et 3D}
 
-Les architectures de segmentation basées sur U-Net peuvent être adaptées pour traiter des images en deux dimensions (2D) ou des volumes en trois dimensions (3D). La principale différence entre ces deux approches réside dans la manière dont les données médicales sont présentées au réseau.
+Les méthodes de segmentation par réseaux convolutifs peuvent être appliquées selon deux approches principales : le traitement bidimensionnel (2D) et le traitement tridimensionnel (3D).
 
-\paragraph{Approche 2D :}
+Ces deux approches se distinguent principalement par la manière dont les données spatiales sont fournies au réseau et par la quantité de contexte anatomique qu'il peut exploiter.
 
-Une architecture U-Net 2D traite une coupe IRM à la fois. Dans le cas du dataset BraTS~2019, les quatre modalités T1, T1ce, T2 et FLAIR correspondant à une même position anatomique sont empilées pour former une entrée multicanale.
+\subsubsection*{Segmentation 2D}
 
-Le réseau apprend ainsi à segmenter les régions tumorales sur chaque coupe indépendamment des coupes voisines. Cette approche présente plusieurs avantages : elle est relativement simple à mettre en œuvre, nécessite généralement moins de mémoire GPU et permet de constituer les données d'entraînement à partir des différentes coupes des volumes disponibles.
+Dans une approche 2D, le réseau traite les images coupe par coupe. Chaque coupe est considérée comme une image indépendante, constituée des quatre modalités IRM correspondantes.
 
-Cependant, son principal inconvénient est qu'elle ne modélise pas directement les relations spatiales entre les coupes successives. Chaque coupe est traitée indépendamment, même si les structures anatomiques et tumorales présentent une continuité dans le volume cérébral.
+Pour une coupe donnée, les quatre modalités sont empilées sous forme de canaux afin de former une entrée de dimensions :
 
-\paragraph{Approche 3D :}
+\[
+H \times W \times 4
+\]
 
-Contrairement à l'approche 2D, U-Net 3D traite directement des volumes IRM. Les opérations de convolution et de sous-échantillonnage sont alors réalisées dans les trois dimensions spatiales.
+Le modèle prédit ensuite un masque de segmentation pour cette coupe. Le traitement est répété pour les différentes coupes du volume, puis les résultats peuvent être regroupés afin de reconstituer une segmentation tridimensionnelle.
 
-Le réseau peut ainsi exploiter les informations provenant de plusieurs coupes voisines et apprendre les relations spatiales entre les différentes parties du volume. Cette caractéristique est particulièrement intéressante pour la segmentation médicale, puisque les structures anatomiques et les régions tumorales s'étendent généralement sur plusieurs coupes successives. Les architectures 3D ont notamment été étudiées pour la segmentation volumique en imagerie biomédicale~\cite{cicek2016}.
+Cette approche présente plusieurs avantages :
+\begin{itemize}
+    \item une architecture relativement simple à comprendre et à mettre en œuvre ;
+    \item une consommation de mémoire généralement plus faible que celle des modèles 3D ;
+    \item la possibilité d'entraîner le modèle sur des coupes individuelles ;
+    \item une adaptation plus accessible aux ressources matérielles limitées.
+\end{itemize}
 
-Néanmoins, le traitement de volumes complets ou de blocs volumétriques demande davantage de ressources matérielles. Les tenseurs manipulés sont plus volumineux et les opérations 3D sont généralement plus coûteuses en calcul et en mémoire que leurs équivalents 2D.
+Cependant, une limite importante de cette approche est l'absence de prise en compte directe du contexte entre les coupes successives. Le modèle analyse chaque coupe séparément et ne dispose donc pas naturellement d'informations sur la continuité des structures dans la troisième dimension.
 
-\paragraph{Comparaison et choix pour le projet :}
+\subsubsection*{Segmentation 3D}
 
-Le choix entre les approches 2D et 3D dépend principalement des objectifs de l'étude, des ressources matérielles disponibles et de la nature des données à traiter.
+Contrairement à l'approche 2D, la segmentation 3D utilise directement les volumes IRM. Le réseau reçoit ainsi des données comportant trois dimensions spatiales, auxquelles s'ajoutent les quatre modalités d'imagerie.
 
-L'approche 3D offre un accès direct au contexte spatial entre les coupes, mais elle implique une complexité de calcul plus importante. À l'inverse, l'approche 2D constitue une solution plus accessible pour une première expérimentation.
+La forme générale de l'entrée peut être représentée par :
 
-Pour ce projet, l'approche U-Net 2D est retenue pour la partie Deep Learning. Ce choix permet de commencer par une architecture relativement simple, adaptée aux quatre modalités IRM du dataset BraTS~2019, tout en limitant les contraintes matérielles.
+\[
+D \times H \times W \times 4
+\]
 
-Il ne signifie toutefois pas que l'approche 2D est systématiquement plus performante que l'approche 3D. Les performances dépendent notamment de l'architecture utilisée, du prétraitement, de la stratégie d'entraînement et des données disponibles.
+où \(D\) représente la profondeur du volume, tandis que \(H\) et \(W\) désignent respectivement sa hauteur et sa largeur.
 
-Ce choix méthodologique permet ainsi de mettre en place une première approche de segmentation par Deep Learning, qui pourra être étudiée et évaluée en complément des méthodes classiques de Machine Learning.
+Les convolutions 3D permettent au réseau d'extraire des caractéristiques dans les trois dimensions spatiales. Il peut ainsi exploiter les relations entre les coupes successives et mieux prendre en compte la continuité anatomique des structures.
 
-\section{Fonctions de perte et métriques}       % CRUCIAL
+Cette approche présente notamment l'avantage d'intégrer le contexte volumique directement pendant l'apprentissage. Toutefois, le traitement de volumes complets entraîne une consommation plus importante de mémoire GPU et de ressources de calcul. Il peut également nécessiter des adaptations de la taille des volumes ou de la stratégie d'entraînement.
 
-L'apprentissage et l'évaluation d'un modèle de segmentation nécessitent l'utilisation de critères mathématiques permettant, d'une part, de mesurer l'écart entre les prédictions et les annotations de référence et, d'autre part, d'apprécier la qualité des résultats obtenus.
+\subsubsection*{Choix de l'approche pour le projet}
 
-Dans le cadre de la segmentation des tumeurs cérébrales, il est important de distinguer les fonctions de perte (\textit{loss functions}) des métriques d'évaluation. Les fonctions de perte interviennent principalement pendant la phase d'entraînement afin de guider l'apprentissage du modèle en quantifiant ses erreurs. Les métriques, quant à elles, permettent d'évaluer les segmentations produites en les comparant aux masques de référence.
+Dans le cadre de ce travail, l'approche 2D est privilégiée pour l'étude de l'architecture U-Net. Ce choix permet de limiter la complexité technique et les besoins matériels tout en conservant la possibilité de réaliser une segmentation multiclasse à partir des quatre modalités IRM.
 
-Cette distinction est particulièrement importante dans ce projet, qui repose sur deux approches complémentaires : les méthodes classiques de Machine Learning, notamment Decision Tree et Random Forest, et une approche de Deep Learning basée sur U-Net 2D. Les fonctions de perte présentées dans cette section concernent principalement l'entraînement du réseau U-Net, tandis que les métriques d'évaluation peuvent être appliquées aux résultats des différentes méthodes.
+Il ne signifie pas nécessairement qu'une approche 2D est plus performante qu'une approche 3D. Les performances dépendent notamment de l'architecture utilisée, des données disponibles, du prétraitement, de la stratégie d'entraînement et des ressources matérielles.
+
+L'approche 3D sera donc présentée comme une alternative théorique, mais l'étude expérimentale du deep learning dans ce projet sera centrée sur U-Net 2D.
+
+% =========================================================
+% 2.4 FONCTIONS DE PERTE ET METRIQUES
+% =========================================================
+
+\section{Fonctions de perte et métriques d'évaluation}       % CRUCIAL
+\label{sec:fonctions_perte_metriques}
+
+L'évaluation d'un modèle de segmentation constitue une étape essentielle pour mesurer sa capacité à délimiter correctement les différentes régions d'une image. Elle repose sur deux notions complémentaires : les fonctions de perte utilisées pendant l'entraînement et les métriques utilisées pour évaluer les prédictions.
+
+La fonction de perte permet de quantifier l'erreur commise par le modèle et de guider l'ajustement de ses paramètres. Les métriques d'évaluation permettent, quant à elles, de mesurer la qualité des segmentations produites en les comparant aux masques de référence.
+
+Dans le cadre de ce projet, plusieurs indicateurs seront étudiés afin de comparer les approches de machine learning classique et de deep learning.
 
 \subsection{Cross-Entropy et Dice Loss}
 
-Dans un problème de segmentation supervisée, le modèle reçoit une image en entrée et doit produire une prédiction correspondant à la classe de chaque pixel. Pendant l'entraînement, cette prédiction est comparée au masque de référence afin de mesurer l'erreur commise par le modèle.
+\subsubsection*{Cross-Entropy}
 
-Une fonction de perte est une fonction mathématique qui associe une valeur numérique à cette erreur. L'objectif de l'entraînement est de réduire progressivement cette valeur en ajustant les paramètres du réseau à l'aide de la rétropropagation du gradient et d'un algorithme d'optimisation.
+La Cross-Entropy, ou entropie croisée, est une fonction de perte couramment utilisée pour les problèmes de classification. Elle mesure l'écart entre les probabilités prédites par un modèle et les classes réellement observées.
 
-Parmi les fonctions de perte couramment utilisées en segmentation d'images, la Cross-Entropy et la Dice Loss occupent une place importante. Elles reposent sur des principes différents et peuvent être utilisées de manière complémentaire.
+Dans le cadre d'une segmentation multiclasse, chaque pixel possède une classe de référence et le réseau produit une probabilité pour chacune des classes possibles.
 
-\paragraph{Notations utilisées :}
-
-Dans le cadre de ce projet, une coupe IRM est représentée par une image de hauteur $H$ et de largeur $W$. Le nombre total de pixels considérés est noté $N$, avec :
-
-\[
-N = H \times W
-\]
-
-Le modèle U-Net 2D réalise une segmentation multiclasse comportant quatre classes. Le nombre de classes est donc :
+Dans notre projet, le nombre de classes est fixé à quatre :
 
 \[
 C = 4
 \]
 
-On note $p_{i,c}$ la probabilité prédite par le réseau pour que le pixel $i$ appartienne à la classe $c$. Cette probabilité est comprise entre 0 et 1.
-
-La valeur réelle de la classe est représentée par $y_{i,c}$. Elle prend la valeur 1 lorsque le pixel $i$ appartient effectivement à la classe $c$, et 0 dans le cas contraire. Cette représentation est appelée \textit{one-hot encoding}.
-
-\paragraph{Cross-Entropy Loss :}
-
-La Cross-Entropy, également appelée entropie croisée, est une fonction de perte qui mesure l'écart entre les probabilités prédites par un modèle et les classes réellement attendues. Dans un problème de segmentation multiclasse, elle est calculée pour chaque pixel de l'image.
-
-Avant son calcul, les scores produits par la dernière couche du réseau peuvent être transformés en probabilités à l'aide de la fonction Softmax. Cette fonction permet d'obtenir une distribution de probabilités sur les différentes classes.
-
-La probabilité associée à la classe $c$ pour le pixel $i$ est définie par :
+Pour chaque pixel \(i\), le réseau produit un ensemble de scores :
 
 \[
-p_{i,c} =
+z_i = (z_{i,0},z_{i,1},z_{i,2},z_{i,3})
+\]
+
+Ces scores sont transformés en probabilités à l'aide de la fonction Softmax :
+
+\[
+p_{i,c}
+=
 \frac{\exp(z_{i,c})}
 {\displaystyle\sum_{k=0}^{C-1}\exp(z_{i,k})}
 \]
 
-où $z_{i,c}$ représente le score brut produit par le réseau pour la classe $c$, et $C$ le nombre total de classes.
+où :
+\begin{itemize}
+    \item \(p_{i,c}\) représente la probabilité prédite pour la classe \(c\) au pixel \(i\) ;
+    \item \(z_{i,c}\) représente le score produit par le réseau ;
+    \item \(C\) représente le nombre total de classes.
+\end{itemize}
 
-La somme des probabilités des quatre classes est égale à 1 pour chaque pixel :
+La Cross-Entropy multiclasse peut être définie par :
 
 \[
-\sum_{c=0}^{C-1}p_{i,c}=1
-\]
-
-La fonction Cross-Entropy multiclasse peut alors être exprimée par :
-
-\[
-\mathcal{L}_{CE}
+L_{CE}
 =
 -\frac{1}{N}
 \sum_{i=1}^{N}
@@ -1054,65 +1106,57 @@ La fonction Cross-Entropy multiclasse peut alors être exprimée par :
 y_{i,c}\log(p_{i,c})
 \]
 
-Dans cette expression :
-
+où :
 \begin{itemize}
-    \item $N$ représente le nombre total de pixels ;
-    \item $C$ représente le nombre de classes ;
-    \item $y_{i,c}$ représente la classe réelle du pixel ;
-    \item $p_{i,c}$ représente la probabilité prédite par le modèle ;
-    \item $\log$ désigne le logarithme naturel.
+    \item \(N\) représente le nombre de pixels considérés ;
+    \item \(y_{i,c}\) vaut 1 si le pixel \(i\) appartient réellement à la classe \(c\), et 0 dans le cas contraire ;
+    \item \(p_{i,c}\) représente la probabilité prédite pour cette classe.
 \end{itemize}
 
-Grâce à la représentation \textit{one-hot}, une seule valeur de $y_{i,c}$ est égale à 1 pour chaque pixel. La formule revient donc à pénaliser la probabilité attribuée à la classe réellement présente dans le masque de référence.
+Cette fonction pénalise les prédictions qui attribuent une faible probabilité à la véritable classe d'un pixel.
 
-Par exemple, si le masque de référence indique que le pixel appartient à la classe œdème et que le modèle attribue une probabilité de 0,90 à cette classe, la perte correspondante est :
-
-\[
--\log(0,90)\approx 0,105
-\]
-
-En revanche, si le modèle attribue seulement une probabilité de 0,20 à la bonne classe, la perte devient :
+Par exemple, si la véritable classe d'un pixel est la classe 2 et que le modèle lui attribue une probabilité de 0,9, la perte associée est faible :
 
 \[
--\log(0,20)\approx 1,609
+-\log(0,9) \approx 0,105
 \]
 
-La deuxième prédiction entraîne donc une perte plus importante. La Cross-Entropy encourage ainsi le réseau à attribuer une probabilité élevée à la classe correcte pour chaque pixel.
+En revanche, si le modèle attribue une probabilité de 0,2 à cette même classe :
 
-Cette fonction présente toutefois une limite dans les problèmes de segmentation caractérisés par un fort déséquilibre entre les classes. En effet, lorsque l'arrière-plan occupe une proportion très importante de l'image, les classes tumorales moins fréquentes peuvent contribuer de manière plus limitée à la perte globale. Des variantes pondérées de la Cross-Entropy peuvent alors être envisagées afin d'accorder davantage d'importance aux classes minoritaires~\cite{sudre2017}.
+\[
+-\log(0,2) \approx 1,609
+\]
 
-\paragraph{Dice Loss :}
+La deuxième prédiction entraîne donc une pénalité beaucoup plus importante.
 
-La Dice Loss est une fonction de perte fondée sur le coefficient de Dice, également appelé \textit{Dice Similarity Coefficient} (DSC). Ce coefficient mesure le degré de chevauchement entre une segmentation prédite et une segmentation de référence.
+Dans le contexte de BraTS~2019, la Cross-Entropy permet d'apprendre à distinguer les quatre catégories de segmentation. Toutefois, les pixels d'arrière-plan sont généralement beaucoup plus nombreux que les pixels tumoraux. Cette différence de fréquence peut influencer l'apprentissage et favoriser les classes majoritaires.
 
-Contrairement à la Cross-Entropy, qui compare les probabilités pixel par pixel, la Dice Loss s'intéresse directement à la correspondance entre les régions segmentées.
+Une variante appelée Cross-Entropy pondérée (\textit{Weighted Cross-Entropy}) peut être utilisée afin d'accorder davantage d'importance aux classes moins représentées. Dans ce cas, chaque classe possède un poids qui intervient dans le calcul de la perte.
 
-Pour une classe donnée, le coefficient de Dice peut être exprimé à partir de deux ensembles : $P$, qui représente la région prédite, et $G$, qui représente la région de référence.
+\subsubsection*{Dice Loss}
 
-Sa formule est :
+La Dice Loss est une fonction de perte inspirée de l'indice de Dice, utilisé pour mesurer le chevauchement entre deux segmentations.
+
+Contrairement à la Cross-Entropy, qui évalue principalement la qualité des probabilités attribuées aux classes, le coefficient de Dice mesure directement le degré de recouvrement entre une segmentation prédite et une segmentation de référence.
+
+Pour deux ensembles \(P\) et \(G\), représentant respectivement la segmentation prédite et la segmentation de référence, le coefficient de Dice est défini par :
 
 \[
 Dice(P,G)
 =
-\frac{2|P\cap G|}
+\frac{2|P \cap G|}
 {|P|+|G|}
 \]
 
-où :
-
+Sa valeur est comprise entre 0 et 1 :
 \begin{itemize}
-    \item $P$ représente l'ensemble des pixels prédits comme appartenant à la classe étudiée ;
-    \item $G$ représente l'ensemble des pixels appartenant réellement à cette classe ;
-    \item $P\cap G$ représente l'intersection des deux ensembles, c'est-à-dire les pixels communs ;
-    \item $|P|$ et $|G|$ représentent respectivement le nombre de pixels dans chaque ensemble.
+    \item une valeur proche de 0 indique un faible chevauchement ;
+    \item une valeur proche de 1 indique un chevauchement important.
 \end{itemize}
 
-Le coefficient de Dice varie entre 0 et 1. Une valeur égale à 1 correspond à un chevauchement parfait entre la prédiction et le masque de référence, tandis qu'une valeur proche de 0 indique un faible chevauchement.
+Pour l'entraînement d'un réseau de neurones, une formulation différentiable appelée Soft Dice peut être utilisée. Elle repose sur les probabilités prédites plutôt que sur les classes finales obtenues après classification.
 
-Pendant l'entraînement d'un réseau de neurones, il est nécessaire de conserver des probabilités continues afin de permettre le calcul du gradient. On utilise donc une version différentiable appelée \textit{Soft Dice}.
-
-Pour une classe $c$, elle peut être définie par :
+Pour une classe \(c\), une formulation possible est :
 
 \[
 Dice_c^{soft}
@@ -1127,59 +1171,56 @@ Dice_c^{soft}
 }
 \]
 
-où $\varepsilon$ représente une petite constante positive permettant d'éviter une division par zéro, notamment lorsque la région considérée est absente de la prédiction et du masque de référence.
+où \(\varepsilon\) est une petite constante ajoutée afin d'éviter une division par zéro.
 
-La Dice Loss est alors définie comme le complément du coefficient de Dice :
+La Dice Loss peut alors être définie comme :
 
 \[
-\mathcal{L}_{Dice}
+L_{Dice}
 =
 1-\frac{1}{C}
 \sum_{c=0}^{C-1}Dice_c^{soft}
 \]
 
-Cette formulation correspond à une moyenne des scores obtenus pour les différentes classes. Selon la stratégie d'entraînement retenue, le calcul peut également être réalisé uniquement sur les classes d'intérêt, en excluant l'arrière-plan.
+Cette formulation peut être adaptée selon les classes considérées. Par exemple, il est possible de calculer la moyenne sur les seules classes tumorales afin de ne pas laisser la classe d'arrière-plan dominer le résultat.
 
-L'objectif est de minimiser la Dice Loss afin d'améliorer le chevauchement entre les régions prédites et les régions de référence. Cette approche est particulièrement intéressante dans les tâches de segmentation médicale où les régions d'intérêt peuvent occuper une faible proportion de l'image. Milletari et ses collaborateurs ont notamment proposé une fonction de perte fondée sur le coefficient de Dice dans leur architecture V-Net, tandis que Sudre et ses collaborateurs ont étudié des fonctions de perte adaptées aux problèmes de segmentation fortement déséquilibrés~\cite{milletari2016,sudre2017}.
+\subsubsection*{Combinaison des fonctions de perte}
 
-\paragraph{Complémentarité entre Cross-Entropy et Dice Loss :}
-
-Les deux fonctions de perte présentent des propriétés complémentaires. La Cross-Entropy encourage le modèle à produire des probabilités correctes pour chaque pixel, tandis que la Dice Loss cherche à améliorer le chevauchement global entre les régions prédites et les masques de référence.
-
-Il est donc possible de combiner les deux fonctions afin de bénéficier de leurs avantages respectifs. Une fonction de perte combinée peut être exprimée par :
+La Cross-Entropy et la Dice Loss peuvent également être combinées dans une fonction de perte globale :
 
 \[
-\mathcal{L}_{totale}
+L_{total}
 =
-\alpha\mathcal{L}_{CE}
+\alpha L_{CE}
 +
-\beta\mathcal{L}_{Dice}
+\beta L_{Dice}
 \]
 
-où $\alpha$ et $\beta$ sont des coefficients permettant de pondérer la contribution de chaque fonction de perte.
+où \(\alpha\) et \(\beta\) représentent les coefficients permettant de pondérer la contribution de chaque fonction de perte.
 
-Le choix de ces coefficients dépend de la stratégie d'entraînement et des caractéristiques du problème étudié. Cette combinaison constitue une possibilité méthodologique pour la segmentation multiclasse des tumeurs cérébrales, notamment lorsque les classes présentent des fréquences différentes.
+Cette combinaison vise à profiter des avantages des deux approches : la Cross-Entropy favorise une classification correcte des pixels, tandis que la Dice Loss encourage un meilleur chevauchement entre les régions prédites et les annotations de référence.
+
+Il s'agit d'une possibilité méthodologique pour l'entraînement de U-Net. Le choix définitif de la fonction de perte dépendra de la configuration expérimentale retenue.
 
 \subsection{Dice et IoU}
 
-Après l'entraînement, il est nécessaire d'évaluer la qualité des segmentations produites par le modèle. Pour cela, plusieurs métriques permettent de comparer les masques prédits aux masques de référence.
+Le coefficient de Dice et l'Intersection over Union (IoU) sont deux métriques couramment utilisées pour évaluer la qualité d'une segmentation. Elles mesurent toutes les deux le chevauchement entre une prédiction et une annotation de référence.
 
-Parmi les métriques les plus utilisées en segmentation d'images médicales figurent le coefficient de Dice et l'Intersection over Union (IoU), également appelé indice de Jaccard~\cite{taha2015}.
-
-Afin de comprendre leur fonctionnement, il est nécessaire de distinguer quatre catégories de pixels issues de la comparaison entre une prédiction et une référence, pour une classe donnée :
+Pour comprendre leur fonctionnement, il est nécessaire de distinguer quatre catégories de résultats :
 
 \begin{itemize}
-    \item \textbf{Vrais positifs (VP)} : pixels appartenant réellement à la région étudiée et correctement prédits par le modèle ;
-    \item \textbf{Faux positifs (FP)} : pixels prédits comme appartenant à la région étudiée alors qu'ils n'en font pas partie ;
-    \item \textbf{Faux négatifs (FN)} : pixels appartenant réellement à la région étudiée, mais qui n'ont pas été détectés par le modèle ;
-    \item \textbf{Vrais négatifs (VN)} : pixels n'appartenant pas à la région étudiée et correctement identifiés comme tels.
+    \item \textbf{Vrai positif (VP) :} pixel appartenant à la région étudiée dans le masque de référence et correctement prédit comme appartenant à cette région.
+
+    \item \textbf{Faux positif (FP) :} pixel prédit comme appartenant à la région étudiée alors qu'il n'en fait pas partie dans le masque de référence.
+
+    \item \textbf{Faux négatif (FN) :} pixel appartenant réellement à la région étudiée, mais qui n'a pas été détecté par le modèle.
+
+    \item \textbf{Vrai négatif (VN) :} pixel n'appartenant pas à la région étudiée et correctement identifié comme tel.
 \end{itemize}
 
-Ces catégories permettent de caractériser les erreurs de segmentation. Les vrais positifs correspondent à la partie correctement détectée, tandis que les faux positifs et les faux négatifs représentent respectivement les régions ajoutées à tort et les régions manquées.
+\subsubsection*{Coefficient de Dice}
 
-\paragraph{Coefficient de Dice :}
-
-Le coefficient de Dice mesure le chevauchement entre la segmentation prédite et la segmentation de référence. Il peut être calculé à partir des vrais positifs, des faux positifs et des faux négatifs :
+Le coefficient de Dice mesure le chevauchement entre la segmentation prédite et la segmentation de référence. Il est calculé à partir des vrais positifs, des faux positifs et des faux négatifs :
 
 \[
 Dice
@@ -1187,31 +1228,21 @@ Dice
 \frac{2VP}{2VP+FP+FN}
 \]
 
-Cette formule est équivalente à la formulation basée sur l'intersection des ensembles :
+Cette métrique accorde une importance particulière à la détection correcte des pixels appartenant à la région étudiée. Elle est particulièrement adaptée aux problèmes de segmentation médicale, où les régions d'intérêt peuvent occuper une faible proportion de l'image.
 
-\[
-Dice(P,G)
-=
-\frac{2|P\cap G|}{|P|+|G|}
-\]
+\subsubsection*{Intersection over Union (IoU)}
 
-Le résultat est compris entre 0 et 1. Plus le score est proche de 1, meilleure est la correspondance entre les deux segmentations.
+L'IoU, également appelée indice de Jaccard, mesure le rapport entre l'intersection de deux ensembles et leur union.
 
-Par exemple, un Dice de 0,90 indique un chevauchement important entre la région prédite et la région de référence, tandis qu'un score de 0,40 traduit une correspondance plus limitée.
-
-\paragraph{Intersection over Union (IoU) :}
-
-L'Intersection over Union mesure la proportion de pixels communs entre la prédiction et la référence par rapport à l'ensemble des pixels appartenant à l'une ou l'autre des deux régions.
-
-Sa formule est :
+Elle est définie par :
 
 \[
 IoU
 =
-\frac{|P\cap G|}{|P\cup G|}
+\frac{|P \cap G|}{|P \cup G|}
 \]
 
-En utilisant les catégories précédemment définies, elle peut également s'écrire :
+En utilisant les catégories de classification, cette formule devient :
 
 \[
 IoU
@@ -1219,27 +1250,29 @@ IoU
 \frac{VP}{VP+FP+FN}
 \]
 
-L'union comprend les vrais positifs, les faux positifs et les faux négatifs. Les vrais négatifs ne sont donc pas pris en compte dans cette métrique.
+Comme le Dice, l'IoU varie entre 0 et 1. Une valeur élevée indique une meilleure correspondance entre la segmentation prédite et le masque de référence.
 
-Comme le coefficient de Dice, l'IoU varie entre 0 et 1. Une valeur élevée indique une meilleure correspondance entre la prédiction et la référence.
+\subsubsection*{Relation entre Dice et IoU}
 
-\paragraph{Relation entre Dice et IoU :}
-
-Les deux métriques sont mathématiquement liées. En effet, elles utilisent les mêmes informations concernant l'intersection et l'union des régions.
-
-La relation entre le Dice et l'IoU peut être exprimée par :
+Les deux métriques sont mathématiquement liées. Leur relation peut être exprimée par :
 
 \[
-Dice=\frac{2\times IoU}{1+IoU}
+Dice
+=
+\frac{2 \times IoU}{1+IoU}
 \]
 
 Inversement :
 
 \[
-IoU=\frac{Dice}{2-Dice}
+IoU
+=
+\frac{Dice}{2-Dice}
 \]
 
-Pour deux segmentations données, les deux métriques permettent donc de comparer le degré de chevauchement, mais leurs valeurs numériques sont différentes. À chevauchement identique, le score Dice est supérieur au score IoU. La figure~\ref{fig:dice_iou} illustre ce principe de chevauchement entre la segmentation prédite et le masque de référence.
+Pour deux segmentations données, le coefficient de Dice est généralement supérieur à l'IoU, mais les deux métriques traduisent une information similaire sur la qualité du chevauchement.
+
+La figure~\ref{fig:dice_iou} illustre le principe de comparaison entre une segmentation prédite et un masque de référence, ainsi que les zones correspondant aux vrais positifs, faux positifs et faux négatifs.
 
 \begin{figure}[H]
     \centering
@@ -1250,17 +1283,19 @@ Pour deux segmentations données, les deux métriques permettent donc de compare
     {\footnotesize Source : réalisation personnelle.}
 \end{figure}
 
-\paragraph{Application aux régions tumorales de BraTS 2019 :}
+\subsubsection*{Application aux régions tumorales de BraTS 2019}
 
-Dans le cadre de la segmentation des tumeurs cérébrales, l'évaluation ne se limite pas nécessairement aux quatre classes individuelles. Le dataset BraTS permet également de construire trois régions tumorales d'intérêt à partir des labels de segmentation :
+Dans le cadre du challenge BraTS, l'évaluation ne se limite pas à comparer séparément les quatre classes du masque. Elle repose notamment sur trois régions d'intérêt construites à partir des étiquettes originales :
 
 \begin{itemize}
-    \item \textbf{Whole Tumor (WT)} : région tumorale complète, comprenant NCR/NET, l'œdème et la tumeur rehaussée ;
-    \item \textbf{Tumor Core (TC)} : noyau tumoral, comprenant NCR/NET et la tumeur rehaussée ;
-    \item \textbf{Enhancing Tumor (ET)} : région correspondant à la tumeur rehaussée.
+    \item \textbf{Whole Tumor (WT) :} région tumorale complète, comprenant les étiquettes 1, 2 et 4 dans le masque original.
+
+    \item \textbf{Tumor Core (TC) :} noyau tumoral, comprenant les étiquettes 1 et 4 dans le masque original.
+
+    \item \textbf{Enhancing Tumor (ET) :} région de tumeur rehaussée par le contraste, correspondant à l'étiquette 4 dans le masque original.
 \end{itemize}
 
-Avec le remappage des labels utilisé dans ce projet, ces régions peuvent être exprimées comme suit :
+Après le remappage de la classe originale 4 vers la classe 3, ces régions sont définies comme suit :
 
 \[
 WT = \{1,2,3\}
@@ -1274,15 +1309,13 @@ TC = \{1,3\}
 ET = \{3\}
 \]
 
-Les coefficients Dice et IoU peuvent ainsi être calculés séparément pour chacune de ces régions. Cette évaluation permet d'étudier les performances du modèle sur différentes composantes tumorales plutôt que de se limiter à une seule mesure globale.
+Ces regroupements permettent d'évaluer la capacité du modèle à délimiter différentes parties de la tumeur, au-delà de la classification individuelle des pixels.
 
-Dans le cadre du challenge BraTS~2019, le Dice et la distance de Hausdorff au 95e percentile (HD95) font partie des mesures utilisées pour évaluer les segmentations. La sensibilité et la spécificité sont également prises en compte~\cite{brats2019eval}.
+Dans ce projet, les métriques Dice et IoU pourront être calculées pour chacune de ces régions afin d'obtenir une évaluation plus détaillée des résultats de segmentation.
 
-\subsection{Pourquoi l'Accuracy est trompeuse}
+\subsection{Pourquoi l'accuracy peut être trompeuse}
 
-L'Accuracy, également appelée précision globale ou \textit{pixel accuracy} dans le contexte de la segmentation, représente la proportion de pixels correctement classés parmi l'ensemble des pixels analysés.
-
-Sa formule est :
+L'accuracy, ou exactitude, représente la proportion de prédictions correctes parmi l'ensemble des prédictions réalisées. Dans un problème de classification binaire, elle est définie par :
 
 \[
 Accuracy
@@ -1290,153 +1323,169 @@ Accuracy
 \frac{VP+VN}{VP+VN+FP+FN}
 \]
 
-Cette métrique prend donc en compte les pixels correctement identifiés comme appartenant à la région étudiée, mais également les pixels correctement identifiés comme n'en faisant pas partie.
+Cette métrique est simple à comprendre et permet d'obtenir une première indication sur la proportion de pixels correctement classés. Cependant, elle peut être trompeuse dans les problèmes de segmentation médicale caractérisés par un fort déséquilibre entre les classes.
 
-Bien qu'elle soit simple à interpréter, l'Accuracy présente une limite importante dans les problèmes de segmentation médicale : elle peut être fortement influencée par le déséquilibre entre les classes.
+Dans le cas de BraTS~2019, les pixels d'arrière-plan occupent généralement une proportion beaucoup plus importante que les pixels appartenant aux régions tumorales. Un modèle peut donc obtenir une accuracy élevée en prédisant correctement une grande partie de l'arrière-plan, tout en détectant mal les régions tumorales.
 
-En effet, dans les images IRM cérébrales, les régions correspondant à l'arrière-plan peuvent représenter une proportion très importante des pixels, tandis que les régions tumorales occupent une surface plus réduite. Un modèle peut ainsi obtenir une Accuracy élevée même s'il ne détecte pas correctement les régions tumorales.
+Considérons un exemple simplifié dans lequel une image contient 100 pixels :
+\begin{itemize}
+    \item 95 pixels appartiennent à l'arrière-plan ;
+    \item 5 pixels appartiennent à une région tumorale.
+\end{itemize}
 
-Pour illustrer cette limite, considérons un exemple simplifié composé de 100 pixels, dont 95 appartiennent à l'arrière-plan et 5 à une région tumorale.
-
-Supposons qu'un modèle prédise systématiquement tous les pixels comme appartenant à l'arrière-plan. Il classe alors correctement les 95 pixels d'arrière-plan, mais ne détecte aucun des 5 pixels tumoraux.
-
-Son Accuracy est donc :
+Si un modèle prédit tous les pixels comme étant de l'arrière-plan, il obtient 95 prédictions correctes sur 100 :
 
 \[
-Accuracy
-=
-\frac{95}{100}
-=
-0,95
-=
-95\%
+Accuracy = \frac{95}{100}=0,95
 \]
 
-Malgré cette valeur élevée, le modèle n'a identifié aucune région tumorale. Sa capacité de segmentation est donc insuffisante, même si son Accuracy atteint 95 \%.
+L'accuracy atteint donc 95\,\%, alors que le modèle n'a détecté aucun pixel tumoral.
 
-Cet exemple montre que l'Accuracy ne permet pas, à elle seule, d'apprécier correctement la qualité d'une segmentation lorsque les classes sont fortement déséquilibrées. Ce phénomène est notamment documenté dans les travaux consacrés à l'évaluation des méthodes de segmentation médicale~\cite{taha2015}.
+Cet exemple montre qu'une accuracy élevée ne garantit pas une bonne segmentation des régions d'intérêt. Il est donc nécessaire d'utiliser des métriques complémentaires, telles que le Dice et l'IoU, qui évaluent directement le chevauchement entre les régions prédites et les annotations de référence.
 
-Pour cette raison, il est préférable de compléter l'Accuracy par des métriques qui évaluent directement le chevauchement entre les régions prédites et les régions de référence, notamment le Dice et l'IoU.
+Dans ce projet, l'accuracy pourra être conservée comme indicateur complémentaire, mais l'analyse des performances de segmentation reposera principalement sur les métriques Dice et IoU, notamment pour les régions WT, TC et ET.
 
-Dans le cadre de ce projet, l'évaluation des méthodes Decision Tree, Random Forest et U-Net 2D s'appuiera donc sur plusieurs indicateurs complémentaires. L'Accuracy permettra d'observer la proportion globale de pixels correctement classés, tandis que le Dice et l'IoU permettront d'examiner plus directement la qualité de la segmentation tumorale.
-
-\paragraph{Synthèse :}
-
-Les fonctions de perte et les métriques présentées dans cette section jouent des rôles complémentaires dans un système de segmentation. La Cross-Entropy et la Dice Loss permettent de guider l'entraînement du réseau de neurones, tandis que le Dice, l'IoU et l'Accuracy servent à analyser les résultats obtenus.
-
-Compte tenu du déséquilibre entre l'arrière-plan et les régions tumorales dans le dataset BraTS~2019, l'utilisation de plusieurs métriques est nécessaire pour obtenir une évaluation plus complète et éviter de conclure à de bonnes performances sur la seule base de l'Accuracy.
+% =========================================================
+% 2.5 ETAT DE L'ART SUR BRATS
+% =========================================================
 
 \section{État de l'art sur BraTS}
 \label{sec:etat_art_brats}
 
-L'état de l'art désigne une synthèse organisée et critique des travaux scientifiques déjà publiés sur un sujet de recherche. Il ne s'agit pas uniquement de présenter des définitions ou de citer des méthodes existantes, mais plutôt d'examiner les principales approches proposées, de comprendre leur évolution, d'identifier leurs contributions et de mettre en évidence leurs limites.
+La segmentation automatique des tumeurs cérébrales à partir d'images par résonance magnétique constitue un domaine de recherche important en imagerie médicale. La diversité des formes tumorales, les variations d'intensité entre les modalités IRM et la complexité des structures anatomiques rendent cette tâche particulièrement difficile.
 
-Dans le cadre de ce projet, l'état de l'art porte sur les méthodes de segmentation automatique des tumeurs cérébrales à partir d'images par résonance magnétique (IRM), en particulier celles étudiées dans le contexte du challenge BraTS. La segmentation des tumeurs cérébrales représente une tâche complexe en raison de la variabilité de leur forme, de leur taille et de leur localisation. Les différentes régions tumorales peuvent également présenter des caractéristiques d'intensité proches de celles des tissus environnants.
+Afin de favoriser le développement et la comparaison des méthodes de segmentation, plusieurs travaux scientifiques se sont appuyés sur le challenge international BraTS (\textit{Brain Tumor Segmentation Challenge}). Ce challenge propose des données IRM multimodales annotées et un cadre d'évaluation commun permettant de comparer les approches développées par différentes équipes de recherche.
 
-Pour mieux distinguer ces régions, les travaux de recherche exploitent généralement plusieurs modalités IRM complémentaires, notamment T1, T1ce, T2 et FLAIR. Magadza et Viriri soulignent que l'analyse multimodale constitue un élément important pour obtenir une segmentation plus précise des différentes composantes tumorales~\cite{magadza2021}. La figure~\ref{fig:brats_modalites_et_reference} illustre un exemple de ces quatre modalités associées au masque de segmentation de référence pour un patient du dataset BraTS~2019.
+\subsection{Évolution des méthodes de segmentation}
+
+Les premières approches de segmentation automatique des tumeurs cérébrales reposaient notamment sur des techniques classiques de traitement d'images et de machine learning. Ces méthodes utilisaient des caractéristiques telles que les intensités des pixels, les textures, les contours ou certaines informations statistiques afin de distinguer les tissus tumoraux des tissus sains.
+
+Des algorithmes de classification tels que les machines à vecteurs de support (SVM), les arbres de décision et les forêts aléatoires ont notamment été étudiés pour réaliser la segmentation des images médicales.
+
+Ces approches présentent l'avantage de pouvoir être mises en œuvre avec des modèles relativement simples. Toutefois, elles dépendent souvent de la qualité des caractéristiques extraites et peuvent rencontrer des difficultés lorsque les structures tumorales présentent des formes complexes ou des variations importantes.
+
+Avec le développement du deep learning, les réseaux de neurones convolutifs ont progressivement pris une place importante dans la segmentation des images médicales. Ces modèles sont capables d'apprendre automatiquement des caractéristiques directement à partir des données, sans nécessiter une définition manuelle complète des descripteurs.
+
+Les travaux de Havaei et al. ont notamment étudié l'utilisation de réseaux de neurones profonds pour la segmentation des tumeurs cérébrales à partir d'images IRM multimodales~\cite{havaei2017}.
+
+Par ailleurs, l'architecture U-Net proposée par Ronneberger et al. a constitué une contribution importante dans le domaine de la segmentation biomédicale. Son organisation encodeur-décodeur et ses connexions de saut permettent de combiner les caractéristiques extraites à différentes résolutions afin de produire des segmentations précises~\cite{ronneberger2015}.
+
+Les recherches se sont ensuite orientées vers des architectures plus élaborées, notamment des modèles à plusieurs étapes, des approches combinant plusieurs réseaux et des méthodes exploitant directement les volumes tridimensionnels.
+
+Ces évolutions illustrent la diversité des stratégies étudiées pour améliorer la segmentation automatique des tumeurs cérébrales~\cite{magadza2021,wadhwa2019}.
+
+\subsection{Le challenge BraTS 2019 et les méthodes étudiées}
+
+Le challenge BraTS~2019 s'inscrit dans cette évolution de la recherche en proposant un cadre commun pour la segmentation des gliomes à partir de données IRM multimodales.
+
+Les données d'entraînement comprennent des cas de gliomes de haut grade (HGG) et de bas grade (LGG), accompagnés d'annotations de référence. Chaque cas contient quatre modalités d'imagerie : T1, T1ce, T2 et FLAIR. Ces modalités apportent des informations complémentaires sur les tissus cérébraux et les différentes composantes tumorales.
+
+Les méthodes participant au challenge doivent exploiter ces informations afin de produire des masques de segmentation correspondant aux régions tumorales recherchées.
+
+La figure~\ref{fig:brats_modalites_reference} présente un exemple de l'organisation des données utilisées dans notre étude, avec les quatre modalités IRM et le masque de segmentation associé.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{brats_modalites_et_reference.png}
-    \caption{Exemple des quatre modalités IRM et du masque de segmentation de référence d'un patient du dataset BraTS 2019.}
-    \label{fig:brats_modalites_et_reference}
+    \caption{Exemple des quatre modalités IRM et du masque de segmentation de référence pour un patient du dataset BraTS 2019.}
+    \label{fig:brats_modalites_reference}
     \vspace{0.2cm}
     {\footnotesize Source : réalisation personnelle à partir du dataset BraTS 2019.}
 \end{figure}
 
-\subsection{Évolution des méthodes de segmentation}
+Les travaux présentés dans la littérature montrent que les architectures basées sur les réseaux convolutifs, notamment les modèles de type U-Net et les approches en cascade, ont été largement étudiés pour cette tâche.
 
-Les premières approches de segmentation automatique reposaient principalement sur des techniques de traitement d'image et des méthodes de Machine Learning classique. Ces méthodes consistent généralement à extraire des caractéristiques à partir des images, puis à utiliser un algorithme de classification pour attribuer une catégorie aux pixels ou aux voxels.
+À titre d'exemple, Jiang et al. ont présenté une approche fondée sur deux étapes successives de type U-Net, qui a obtenu la première place dans la tâche de segmentation du challenge BraTS~2019~\cite{jiang2020}. Cette approche illustre l'intérêt de combiner plusieurs étapes de traitement afin d'améliorer la segmentation des différentes régions tumorales.
 
-Les caractéristiques utilisées peuvent notamment correspondre aux intensités des pixels, à des informations statistiques ou à des descripteurs de texture. Les algorithmes de classification apprennent ensuite à associer ces caractéristiques aux différentes catégories de tissus. Parmi les méthodes étudiées dans la littérature figurent notamment les machines à vecteurs de support (SVM), les arbres de décision et différentes méthodes probabilistes.
+Les études de synthèse consacrées à la segmentation des tumeurs cérébrales soulignent également l'importance des architectures profondes, tout en mettant en évidence les difficultés liées à la diversité des données, au déséquilibre des classes et à la complexité des structures tumorales~\cite{magadza2021}.
 
-L'un des principaux avantages de ces approches réside dans leur simplicité relative et dans la possibilité d'analyser les caractéristiques utilisées pour effectuer les prédictions. Cependant, leurs performances dépendent fortement de la pertinence des caractéristiques extraites. La conception de ces caractéristiques nécessite souvent une intervention humaine et une connaissance préalable du problème étudié~\cite{wadhwa2019,magadza2021}.
+\subsection{Principales difficultés de la segmentation tumorale}
 
-Avec les progrès du Deep Learning, les réseaux de neurones convolutifs (CNN) ont progressivement pris une place importante dans la segmentation des images médicales. Contrairement aux méthodes classiques qui s'appuient sur des caractéristiques définies ou extraites séparément, les réseaux convolutifs apprennent automatiquement des représentations à plusieurs niveaux à partir des images d'entrée. Les premières couches peuvent notamment détecter des motifs locaux, tandis que les couches plus profondes apprennent des caractéristiques plus complexes. Cette évolution a favorisé le développement de nombreuses architectures dédiées à la segmentation médicale, parmi lesquelles U-Net et ses différentes variantes~\cite{magadza2021}.
+Malgré les progrès réalisés, la segmentation automatique des tumeurs cérébrales reste une tâche complexe. Plusieurs difficultés doivent être prises en considération lors du développement et de l'évaluation des modèles.
 
-\subsection{Principales architectures étudiées sur BraTS}
+\subsubsection*{Variabilité des formes et des dimensions tumorales}
 
-Plusieurs familles d'architectures ont été proposées pour résoudre le problème de segmentation des tumeurs cérébrales.
+Les tumeurs cérébrales peuvent présenter des formes, des tailles et des localisations très différentes d'un patient à l'autre. Cette variabilité rend difficile la définition de règles générales capables de délimiter correctement toutes les régions tumorales.
 
-\paragraph{Réseaux convolutifs et architectures à plusieurs voies :}
+Un modèle doit donc être capable de généraliser à des structures qu'il n'a pas rencontrées exactement sous la même forme durant son apprentissage.
 
-Les premiers travaux fondés sur les CNN ont montré l'intérêt de l'apprentissage automatique des caractéristiques pour analyser les images IRM. Par exemple, Havaei et al. ont proposé une architecture de réseaux convolutifs destinée à la segmentation des tissus tumoraux. Leur approche exploite des informations à différentes échelles afin de prendre en compte à la fois les détails locaux et le contexte de l'image~\cite{havaei2017}.
+\subsubsection*{Déséquilibre entre les classes}
 
-D'autres travaux ont introduit des architectures à plusieurs voies (\textit{multi-pathway networks}). Le principe consiste à exploiter différentes informations contextuelles pour améliorer la classification des régions tumorales. Ces approches cherchent notamment à éviter les limites d'une classification reposant uniquement sur l'intensité d'un pixel ou sur une petite région locale~\cite{magadza2021}.
+Les pixels appartenant à l'arrière-plan sont généralement beaucoup plus nombreux que ceux correspondant aux régions tumorales. Certaines composantes tumorales, notamment la région ET, peuvent occuper une surface relativement faible dans une coupe donnée.
 
-\paragraph{Architecture U-Net :}
+Ce déséquilibre peut influencer l'apprentissage des modèles et favoriser la prédiction des classes majoritaires. Il justifie l'utilisation de métriques adaptées, telles que le Dice et l'IoU, ainsi que l'étude de fonctions de perte tenant compte de la répartition des classes.
 
-U-Net, proposée par Ronneberger et al. en 2015, est devenue une architecture de référence pour la segmentation d'images biomédicales. Elle repose sur une structure composée d'un chemin contractant, chargé d'extraire les caractéristiques, et d'un chemin expansif, qui reconstruit progressivement la segmentation à la résolution de l'image initiale. Des connexions entre les deux chemins permettent de transmettre des informations spatiales détaillées vers les étapes de reconstruction. Cette organisation est particulièrement intéressante pour les tâches de segmentation dans lesquelles la localisation précise des contours est importante~\cite{ronneberger2015}.
+\subsubsection*{Complémentarité des modalités IRM}
 
-Dans les travaux portant sur BraTS, différentes adaptations de U-Net ont été étudiées. Certaines utilisent des images 2D, tandis que d'autres exploitent directement des volumes 3D. Les configurations peuvent également différer selon les modalités utilisées, les techniques de prétraitement, les fonctions de perte et les méthodes de régularisation~\cite{magadza2021}.
+Les quatre modalités T1, T1ce, T2 et FLAIR fournissent des informations différentes sur les tissus cérébraux. Leur exploitation conjointe est donc importante pour distinguer les différentes régions tumorales.
 
-\paragraph{Architectures en cascade et méthodes en ensemble :}
+Un modèle utilisant une seule modalité peut perdre certaines informations utiles à la caractérisation de la tumeur. À l'inverse, l'utilisation simultanée des quatre modalités nécessite une méthode capable de combiner efficacement leurs informations.
 
-Les architectures en cascade (\textit{cascaded architectures}) reposent sur plusieurs étapes successives. La prédiction produite par un premier réseau peut être transmise à un second réseau afin d'affiner la segmentation ou de distinguer plus précisément certaines régions tumorales.
+\subsubsection*{Généralisation et surapprentissage}
 
-Une autre stratégie consiste à combiner plusieurs modèles au sein d'un ensemble (\textit{ensemble learning}). Chaque modèle produit une segmentation et leurs prédictions sont ensuite fusionnées. Cette stratégie cherche à exploiter la complémentarité des modèles et à améliorer la robustesse des résultats. Jiang et al. ont notamment proposé une architecture appelée \textit{Two-Stage Cascaded U-Net}, qui a obtenu la première place dans la tâche de segmentation du challenge BraTS~2019 selon la synthèse publiée par Magadza et Viriri~\cite{jiang2020,magadza2021}.
+Les modèles peuvent apprendre des caractéristiques spécifiques aux patients présents dans les données d'entraînement sans nécessairement généraliser correctement à de nouveaux cas.
 
-\subsection{Résultats rapportés dans la littérature sur BraTS 2019}
+Cette difficulté nécessite une séparation rigoureuse des ensembles d'apprentissage, de validation et de test au niveau des patients. Elle rend également importante l'analyse des performances sur des données qui n'ont pas été utilisées pour ajuster les paramètres du modèle.
 
-Le challenge BraTS permet d'évaluer et de comparer les méthodes de segmentation à partir de données IRM annotées. Pour la tâche de segmentation, le protocole officiel de BraTS~2019 utilise notamment le coefficient Dice et la distance de Hausdorff au percentile 95 (HD95). La sensibilité et la spécificité sont également prises en compte afin d'analyser les phénomènes de sous-segmentation et de sur-segmentation~\cite{brats2019eval}.
+\subsection{Positionnement du projet par rapport à l'état de l'art}
 
-Dans leur revue publiée en 2021, Magadza et Viriri présentent une synthèse des méthodes les mieux classées sur les données de validation des éditions 2017, 2018 et 2019 du challenge. Pour BraTS~2019, les trois approches présentées dans leur tableau sont une architecture U-Net en deux étapes, une architecture U-Net et une méthode en ensemble~\cite{magadza2021}. Le tableau~\ref{tab:brats2019_litterature} reprend les scores Dice rapportés pour les trois régions tumorales évaluées.
+À partir des travaux étudiés, ce projet propose une comparaison de deux grandes approches de segmentation des tumeurs cérébrales à partir du dataset BraTS~2019.
+
+La première approche repose sur le machine learning classique. Elle utilise un arbre de décision et une forêt aléatoire pour réaliser une classification pixel par pixel à partir des intensités des quatre modalités IRM. Cette méthode constitue une base de référence permettant d'étudier les possibilités et les limites des algorithmes classiques.
+
+La seconde approche repose sur le deep learning, avec l'étude d'une architecture U-Net 2D. Contrairement à la classification pixel par pixel, cette architecture exploite les informations spatiales présentes dans les images grâce à ses couches convolutives et à ses connexions de saut.
+
+Les deux approches seront étudiées à partir des mêmes données et évaluées à l'aide de métriques adaptées à la segmentation, notamment le Dice et l'IoU.
+
+Le tableau~\ref{tab:comparaison_approches} présente une synthèse des principales caractéristiques de ces deux approches.
 
 \begin{table}[H]
     \centering
-    \caption{Exemples de performances rapportées pour BraTS 2019 dans la revue de Magadza et Viriri (2021).}
-    \label{tab:brats2019_litterature}
-    \begin{tabular}{lccc}
-        \toprule
-        \textbf{Architecture} & \textbf{ET} & \textbf{WT} & \textbf{TC} \\
-        \midrule
-        Two-Stage U-Net & 0,802 & 0,909 & 0,865 \\
-        U-Net & 0,746 & 0,904 & 0,840 \\
-        Ensemble & 0,634 & 0,790 & 0,661 \\
-        \bottomrule
+    \caption{Comparaison des approches étudiées dans le projet.}
+    \label{tab:comparaison_approches}
+    \begin{tabular}{|p{3.5cm}|p{5.2cm}|p{5.2cm}|}
+        \hline
+        \textbf{Critère} & \textbf{Machine learning classique} & \textbf{Deep learning} \\
+        \hline
+        Modèles étudiés & Arbre de décision et forêt aléatoire & U-Net 2D \\
+        \hline
+        Données d'entrée & Intensités des quatre modalités IRM sous forme de caractéristiques par pixel & Coupes IRM avec quatre canaux \\
+        \hline
+        Principe & Classification pixel par pixel & Segmentation spatiale par réseau convolutif \\
+        \hline
+        Extraction des caractéristiques & Fondée sur les intensités fournies au modèle & Apprise automatiquement par le réseau \\
+        \hline
+        Contexte spatial & Non exploité explicitement dans la représentation initiale & Exploité par les convolutions et les connexions de saut \\
+        \hline
+        Complexité & Relativement faible & Plus élevée \\
+        \hline
+        Résultat & Carte de classes reconstruite à partir des prédictions pixel par pixel & Masque de segmentation prédit directement par le réseau \\
+        \hline
     \end{tabular}
-    \vspace{0.2cm}
-    {\footnotesize Source : Magadza et Viriri (2021), tableau 3, résultats de validation BraTS 2019.}
 \end{table}
 
-Ces valeurs illustrent les performances rapportées par différentes approches dans le contexte du challenge. La méthode Two-Stage U-Net présente notamment les scores les plus élevés parmi les trois lignes reproduites dans ce tableau pour les régions ET, WT et TC. Il est toutefois nécessaire de préciser que ces résultats proviennent de travaux et de configurations expérimentales distincts. Ils ne constituent donc pas une comparaison contrôlée entre des modèles entraînés dans exactement les mêmes conditions. Ils servent ici de repères bibliographiques et ne doivent pas être considérés comme des objectifs garantis pour le présent projet.
+Cette comparaison permettra d'étudier l'apport des réseaux de neurones convolutifs par rapport aux méthodes classiques de classification, notamment en ce qui concerne la prise en compte du contexte spatial et la qualité de la segmentation des différentes régions tumorales.
 
-\subsection{Difficultés et limites des approches existantes}
+Il convient toutefois de préciser que les performances réelles de ces modèles ne peuvent être établies qu'à partir des expérimentations réalisées sur les ensembles de données définis dans le projet.
 
-Malgré les progrès réalisés, plusieurs difficultés persistent dans la segmentation automatique des tumeurs cérébrales.
-
-La première concerne le déséquilibre entre les classes. Les pixels correspondant aux tissus sains et à l'arrière-plan sont généralement plus nombreux que ceux associés aux régions tumorales. Cette situation peut favoriser les prédictions des classes majoritaires et rendre la détection des petites régions tumorales plus difficile. Plusieurs travaux utilisent ainsi des fonctions de perte adaptées, des stratégies d'échantillonnage ou des techniques d'augmentation des données pour limiter cet effet~\cite{magadza2021}.
-
-Une deuxième difficulté concerne la quantité de données annotées disponibles. La création de masques de segmentation de référence nécessite du temps et une expertise médicale. Les réseaux de Deep Learning peuvent donc être confrontés à un risque de surapprentissage lorsque les données d'entraînement sont insuffisantes ou peu diversifiées~\cite{magadza2021}.
-
-Enfin, les ressources matérielles représentent une contrainte importante. Les architectures 3D exploitent les relations spatiales entre les coupes successives d'un volume IRM, mais elles nécessitent généralement davantage de mémoire et de puissance de calcul que les architectures 2D. Le choix entre ces deux approches dépend donc des objectifs de segmentation et des ressources disponibles~\cite{magadza2021}.
-
-\subsection{Positionnement du projet}
-
-À partir des travaux étudiés, ce projet propose d'examiner deux familles de méthodes pour la segmentation des tumeurs cérébrales à partir du dataset BraTS~2019.
-
-La première approche repose sur le Machine Learning classique. Elle consiste à exploiter les intensités des quatre modalités IRM comme caractéristiques d'entrée pour entraîner des modèles de classification, notamment un arbre de décision et une forêt aléatoire. Chaque pixel est associé à une classe de référence issue du masque de segmentation. Cette approche permettra d'étudier les possibilités et les limites d'une classification fondée principalement sur les caractéristiques d'intensité.
-
-La seconde approche repose sur le Deep Learning, avec l'utilisation envisagée d'une architecture U-Net 2D adaptée à la segmentation multiclasse. Les quatre modalités IRM seront utilisées comme canaux d'entrée du réseau, tandis que le masque de segmentation servira de référence pendant l'entraînement et l'évaluation.
-
-L'objectif est de comparer ces deux stratégies selon plusieurs critères, notamment la qualité des segmentations obtenues, les métriques d'évaluation, la complexité des modèles et les ressources nécessaires à leur entraînement. Cette démarche permettra de mieux comprendre les différences entre une classification fondée sur des caractéristiques d'intensité et un réseau convolutif capable d'apprendre automatiquement des représentations spatiales à partir des images.
+% =========================================================
+% 2.6 CONCLUSION DU CHAPITRE
+% =========================================================
 
 \section{Conclusion du chapitre}
 \label{sec:conclusion_chapitre2}
 
-Ce chapitre a présenté les principaux fondements théoriques nécessaires à la compréhension de la segmentation automatique des tumeurs cérébrales à partir d'images IRM.
+Ce chapitre a présenté les principaux fondements théoriques nécessaires à la compréhension des méthodes de segmentation automatique des tumeurs cérébrales à partir d'images IRM.
 
-Dans un premier temps, les notions de Machine Learning classique ont été étudiées, en mettant l'accent sur les arbres de décision et les forêts aléatoires. Ces méthodes permettent de réaliser une classification à partir de caractéristiques extraites des données. Leur utilisation dans le cadre de ce projet repose principalement sur les intensités des quatre modalités IRM. Toutefois, une classification fondée uniquement sur les caractéristiques d'intensité présente des limites pour exploiter les relations spatiales entre les pixels.
+Dans un premier temps, les principes du machine learning classique ont été étudiés à travers les arbres de décision et les forêts aléatoires. Ces algorithmes permettent de réaliser une classification pixel par pixel à partir des intensités des quatre modalités IRM. Ils constituent une première approche pour analyser les données et établir une base de comparaison.
 
-Dans un deuxième temps, les principes du Deep Learning et des réseaux de neurones convolutifs ont été présentés. Une attention particulière a été accordée à l'architecture U-Net, largement utilisée dans les applications de segmentation biomédicale. Les notions de convolution, de pooling et de surapprentissage ont également été abordées afin de comprendre le fonctionnement général de ces réseaux et les précautions nécessaires lors de leur entraînement.
+Dans un deuxième temps, les notions fondamentales du deep learning et des réseaux de neurones convolutifs ont été présentées. Les mécanismes de convolution, de pooling, de propagation avant et de rétropropagation permettent de comprendre comment un réseau apprend progressivement à extraire des caractéristiques pertinentes à partir des images.
 
-Les principales architectures de segmentation ont ensuite été étudiées, notamment U-Net, U-Net++ et les approches 2D et 3D. Cette analyse a permis de comprendre les différences entre le traitement indépendant des coupes IRM et l'exploitation directe des volumes tridimensionnels.
+L'architecture U-Net a ensuite été étudiée en raison de son intérêt pour la segmentation biomédicale. Sa structure encodeur-décodeur et ses connexions de saut permettent de combiner les informations extraites à différentes résolutions afin de produire des masques de segmentation détaillés. Dans le cadre de ce projet, une approche U-Net 2D est retenue pour exploiter les quatre modalités IRM du dataset BraTS~2019.
 
-Par ailleurs, les fonctions de perte et les métriques d'évaluation ont été présentées. La Cross-Entropy et la Dice Loss constituent des fonctions permettant de guider l'apprentissage des réseaux de neurones, tandis que les métriques Dice et IoU permettent d'évaluer le chevauchement entre une segmentation prédite et son masque de référence. Les limites de l'accuracy dans le contexte des classes déséquilibrées ont également été mises en évidence.
+Enfin, les fonctions de perte et les métriques d'évaluation ont été présentées afin de définir les principes permettant de mesurer la qualité des segmentations produites. La Cross-Entropy et la Dice Loss constituent des fonctions possibles pour guider l'entraînement du réseau, tandis que le Dice et l'IoU permettent d'évaluer le chevauchement entre les prédictions et les masques de référence.
 
-Enfin, l'étude de l'état de l'art a permis d'examiner l'évolution des méthodes de segmentation des tumeurs cérébrales et les principales architectures étudiées sur le benchmark BraTS. Elle a notamment montré l'importance des réseaux convolutifs et des architectures dérivées de U-Net, tout en soulignant les difficultés liées au déséquilibre des classes, à la disponibilité des données annotées et aux ressources de calcul.
-
-Sur la base de ces fondements théoriques, le chapitre suivant sera consacré à la méthodologie adoptée et à la mise en œuvre expérimentale. Il présentera la préparation du dataset BraTS~2019, la constitution des ensembles d'entraînement, de validation et de test, la mise en place des modèles de Machine Learning classique et de Deep Learning, ainsi que les protocoles d'évaluation et de comparaison de leurs performances.
+Ces éléments théoriques constituent la base méthodologique des expérimentations qui seront présentées dans le chapitre suivant. Celui-ci portera sur la préparation des données BraTS~2019, la mise en œuvre des approches de machine learning classique et de deep learning, ainsi que l'évaluation et la comparaison de leurs résultats.
 
 % ================= CHAPITRE 3 =================
 \chapter{Méthodologie}
