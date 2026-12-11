@@ -1,0 +1,15 @@
+{
+  "description": "JSON-compatible YAML keeps path loading available through Python's standard library.",
+  "paths": {
+    "raw_data": "Data_Brats/MICCAI_BraTS_2019_Data_Training",
+    "raw_archive": "archive.zip",
+    "processed_data": "BRATS2019_Project/processed_data",
+    "splits": "BRATS2019_Project/processed_data/splits",
+    "augmentation_results": "results/figures/augmentation",
+    "evaluation_results": "results/comparison/evaluation",
+    "machine_learning_results": "results/comparison/machine_learning",
+    "classical_checkpoints": "checkpoints/classical/machine_learning",
+    "report": "report",
+    "report_figures": "report/figures"
+  }
+}

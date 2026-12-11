@@ -1,0 +1,4928 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------- Paquets ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{mathptmx}              % police Times, comme l'article
+\usepackage{microtype}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}{figures/chapitre 1/}{figures/chapitre 2/}{figures/chapitre3/}{./}}
+
+% ---------- Placement des figures et tableaux (éviter les pages vides) ----------
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[hidelinks]{hyperref}   % liens sans couleur (noir et blanc)
+
+% ---------- Titres compacts ----------
+\titleformat{\chapter}[hang]{\normalfont\Large\bfseries}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
+
+% ---------- Table des matières compacte ----------
+\setcounter{tocdepth}{2}
+\renewcommand{\cfttoctitlefont}{\large\bfseries}
+\renewcommand{\cftchapfont}{\small\bfseries}
+\renewcommand{\cftchappagefont}{\small\bfseries}
+\renewcommand{\cftsecfont}{\footnotesize}
+\renewcommand{\cftsecpagefont}{\footnotesize}
+\renewcommand{\cftsubsecfont}{\scriptsize}
+\renewcommand{\cftsubsecpagefont}{\scriptsize}
+\setlength{\cftbeforechapskip}{5pt}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{8pt}
+
+\setstretch{1.1}
+
+\begin{document}
+
+% =====================================================
+%   PREMIÈRE PAGE : titre + auteurs + résumé (style article)
+% =====================================================
+\thispagestyle{empty}
+\begin{center}
+
+\vspace*{1.5cm}
+
+% ----- Titre -----
+{\fontsize{17}{21}\selectfont\bfseries
+Segmentation des tumeurs cérébrales à partir d'images IRM par Deep Learning : étude comparative d'un CNN simple et de U-Net 2D\par}
+
+\vspace{1.2cm}
+
+% ----- Auteurs -----
+{\normalsize
+Lahri Faycal, Rim El Barkaoui, Mohamed Ali Khabbach\par}
+
+\vspace{0.5cm}
+
+% ----- Affiliation -----
+{\small
+Institut supérieur du Génie Appliqué, Casablanca, Maroc.\par}
+
+\vspace{1.8cm}
+
+% ----- Résumé -----
+\begin{minipage}{0.84\textwidth}
+\small
+\setstretch{1.1}
+\noindent\textbf{Résumé.}\ 
+La segmentation des tumeurs cérébrales est une tâche essentielle pour la prise en charge des patients. 
+[À RÉDIGER EN DERNIER avec vos résultats. Suite conseillée, une à deux phrases par point :
+le problème (segmenter automatiquement les sous-régions d'un gliome sur IRM multimodales) ;
+la méthode (comparaison du machine learning classique et du deep learning, U-Net, sur le dataset BraTS~2019) ;
+les résultats chiffrés (scores de Dice de chaque méthode, par région) ;
+la conclusion (meilleur modèle retenu) et l'interface développée.]
+\end{minipage}
+
+\end{center}
+
+\clearpage
+
+% =====================================================
+%                 TABLE DES MATIÈRES
+% =====================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+% =====================================================
+%      PLAN (sous-sections seulement sur les points cruciaux)
+% =====================================================
+\pagenumbering{arabic}
+
+% ---------------- Introduction ----------------
+% ================= INTRODUCTION GÉNÉRALE =================
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+% ================= INTRODUCTION GÉNÉRALE =================
+
+\section*{Contexte général}
+
+Les tumeurs cérébrales représentent un problème important
+dans le domaine médical en raison de leur diversité, de leur
+complexité et de leur impact sur le fonctionnement du cerveau.
+Leur diagnostic et leur suivi nécessitent différentes
+techniques d'imagerie médicale permettant d'observer les
+structures cérébrales et d'identifier les éventuelles anomalies.
+
+Parmi ces techniques, l'imagerie par résonance magnétique
+(IRM) occupe une place essentielle dans l'étude des tumeurs
+cérébrales. Elle permet d'obtenir des images détaillées du
+cerveau à travers plusieurs modalités complémentaires,
+notamment T1, T1ce, T2 et FLAIR. Chaque modalité apporte
+des informations différentes sur les tissus cérébraux et
+les caractéristiques des lésions.
+
+L'analyse de ces images permet notamment de localiser les
+zones tumorales et d'étudier leur étendue. Cependant, la
+segmentation manuelle des tumeurs reste une tâche complexe
+et exigeante, qui nécessite une expertise médicale et peut
+varier selon l'observateur.
+
+Dans ce contexte, les méthodes d'intelligence artificielle,
+et plus particulièrement le Deep Learning, offrent des
+possibilités intéressantes pour automatiser l'analyse des
+images médicales. Les réseaux de neurones convolutifs
+(CNN) sont capables d'extraire automatiquement des
+caractéristiques visuelles à partir des images, tandis que
+des architectures spécialisées comme U-Net sont conçues
+pour réaliser des tâches de segmentation sémantique.
+
+\section*{Problématique}
+
+La segmentation automatique des tumeurs cérébrales à partir
+d'images IRM constitue un défi important en raison de la
+variabilité de leur apparence, de leurs formes et de leurs
+dimensions. Les différentes régions tumorales peuvent
+présenter des intensités et des caractéristiques visuelles
+proches de celles des tissus environnants.
+
+De plus, les quatre modalités IRM ne fournissent pas les
+mêmes informations. Leur exploitation conjointe est donc
+importante pour permettre aux modèles d'apprendre des
+caractéristiques plus représentatives des différentes
+régions cérébrales.
+
+La question principale de ce projet est ainsi la suivante :
+
+\begin{quote}
+Comment exploiter les réseaux de neurones convolutifs pour
+réaliser automatiquement la segmentation des différentes
+régions tumorales cérébrales à partir des quatre modalités
+IRM, et dans quelle mesure une architecture U-Net 2D
+permet-elle d'améliorer les résultats obtenus par rapport
+à un CNN simple ?
+\end{quote}
+
+Cette problématique conduit à étudier deux architectures
+de Deep Learning présentant des organisations différentes :
+un CNN simple servant de modèle de référence et une
+architecture U-Net 2D reposant sur un mécanisme
+encodeur-décodeur avec des connexions de saut.
+
+\section*{Objectifs du projet}
+
+L'objectif principal de ce travail est de développer et
+d'évaluer des modèles de Deep Learning capables de
+segmenter automatiquement les tumeurs cérébrales à partir
+d'images IRM issues du dataset BraTS 2019.
+
+Pour atteindre cet objectif, plusieurs objectifs
+spécifiques ont été définis :
+
+\begin{itemize}
+    \item Étudier les caractéristiques des gliomes et les
+    différentes modalités d'imagerie par résonance
+    magnétique utilisées dans le dataset BraTS 2019.
+
+    \item Préparer les données IRM à travers les opérations
+    de vérification, de normalisation, de réencodage des
+    masques et d'extraction des coupes bidimensionnelles.
+
+    \item Développer un premier modèle de segmentation
+    fondé sur un CNN simple, comprenant deux couches
+    convolutives Conv2D et deux couches de réduction
+    spatiale MaxPooling2D dans sa partie d'extraction
+    des caractéristiques.
+
+    \item Concevoir et implémenter une architecture
+    U-Net 2D exploitant un encodeur, un décodeur et
+    des connexions de saut afin de préserver les
+    informations spatiales utiles à la segmentation.
+
+    \item Entraîner les deux modèles dans des conditions
+    expérimentales comparables et évaluer leurs
+    performances sur les mêmes ensembles de données.
+
+    \item Comparer les résultats obtenus à l'aide de
+    métriques adaptées à la segmentation médicale,
+    notamment le Dice Score et la distance de Hausdorff
+    au 95e percentile (HD95).
+
+    \item Développer une interface permettant de visualiser
+    les images IRM et les résultats de segmentation
+    produits par les modèles.
+\end{itemize}
+
+\section*{Démarche méthodologique}
+
+La démarche adoptée dans ce projet repose exclusivement
+sur des méthodes de Deep Learning appliquées à la
+segmentation d'images médicales.
+
+Les expérimentations utilisent le dataset BraTS 2019,
+qui contient des volumes d'imagerie par résonance
+magnétique associés à des masques de segmentation
+annotés.
+
+Chaque coupe utilisée en entrée est représentée par
+une image de dimensions $240 \times 240$ pixels
+comportant quatre canaux correspondant aux modalités
+T1, T1ce, T2 et FLAIR.
+
+Les masques de segmentation sont réorganisés en quatre
+classes : le fond, la région nécrotique et non rehaussée
+(NCR/NET), l'œdème péritumoral (ED) et la tumeur
+rehaussée (ET).
+
+Après la préparation des données, deux architectures
+sont étudiées. La première est un CNN simple destiné
+à servir de modèle de référence. La seconde est une
+architecture U-Net 2D, conçue pour exploiter les
+informations spatiales à différentes résolutions.
+
+Les données sont réparties en trois ensembles distincts :
+entraînement, validation et test. Les mêmes patients,
+les mêmes modalités et les mêmes conventions de
+segmentation sont utilisés pour les deux modèles,
+afin de garantir une comparaison cohérente.
+
+Enfin, les performances sont analysées à partir de
+mesures quantitatives et de visualisations qualitatives.
+Une interface de démonstration permet également
+d'illustrer le fonctionnement de la solution développée.
+
+\section*{Contributions du projet}
+
+Ce travail vise à apporter plusieurs contributions
+dans le cadre de la segmentation automatique des
+tumeurs cérébrales.
+
+La première contribution concerne la préparation d'un
+ensemble de données IRM adapté à l'apprentissage de
+modèles de segmentation bidimensionnelle, en conservant
+les quatre modalités et les annotations associées.
+
+La deuxième contribution consiste en l'implémentation
+de deux architectures de Deep Learning : un CNN simple
+et un U-Net 2D. Leur étude permet d'analyser l'influence
+de l'organisation architecturale sur la qualité des
+segmentations produites.
+
+La troisième contribution repose sur l'évaluation
+comparative des deux modèles à partir de métriques
+quantitatives et de résultats visuels, afin d'identifier
+leurs avantages et leurs limites.
+
+Enfin, une interface de visualisation est envisagée
+pour faciliter la présentation et la démonstration
+des résultats obtenus.
+
+\section*{Organisation du rapport}
+
+Ce rapport est organisé en sept chapitres qui présentent
+progressivement le contexte médical, les fondements
+théoriques, la méthodologie adoptée et les différentes
+étapes de réalisation du projet.
+
+\begin{itemize}
+    \item \textbf{Chapitre 1 : Contexte médical et
+    présentation du dataset BraTS 2019.}
+    Ce chapitre présente les tumeurs cérébrales,
+    les modalités IRM, les principes de segmentation
+    ainsi que la composition et les caractéristiques
+    du dataset utilisé.
+
+    \item \textbf{Chapitre 2 : Fondements théoriques
+    et état de l'art.}
+    Ce chapitre introduit les concepts du Deep Learning,
+    les réseaux de neurones convolutifs, les architectures
+    U-Net 2D, U-Net 3D et U-Net++, ainsi que les principales
+    fonctions de perte et métriques d'évaluation.
+
+    \item \textbf{Chapitre 3 : Méthodologie et préparation
+    des données.}
+    Ce chapitre décrit l'environnement technique,
+    la vérification des données, les opérations de
+    prétraitement, l'extraction des coupes 2D,
+    la répartition des patients et le protocole
+    expérimental commun aux deux modèles.
+
+    \item \textbf{Chapitre 4 : Implémentation et
+    expérimentation du CNN simple.}
+    Ce chapitre présente l'architecture du premier modèle,
+    sa configuration, son entraînement et ses résultats
+    sur l'ensemble de validation.
+
+    \item \textbf{Chapitre 5 : Implémentation et
+    expérimentation de U-Net 2D.}
+    Ce chapitre décrit la conception de l'architecture
+    U-Net 2D, son entraînement et l'analyse de ses
+    performances.
+
+    \item \textbf{Chapitre 6 : Comparaison des résultats
+    et discussion.}
+    Ce chapitre présente la comparaison quantitative
+    et qualitative des deux architectures, analyse
+    leurs limites et justifie le choix du modèle final.
+
+    \item \textbf{Chapitre 7 : Conception et réalisation
+    de l'interface de segmentation.}
+    Ce chapitre présente l'interface développée,
+    son architecture, ses principales fonctionnalités
+    et la démonstration de la solution.
+\end{itemize}
+
+Enfin, une conclusion générale synthétise les travaux
+réalisés, les résultats obtenus et les perspectives
+d'amélioration.
+
+% ================= FIN INTRODUCTION GÉNÉRALE =================
+
+% ================= CHAPITRE 1 =================
+\chapter{Contexte médical et présentation du dataset BraTS 2019}
+\label{chap:contexte_brats}
+
+\section{Introduction}
+
+L'analyse des images médicales constitue une étape essentielle
+dans le diagnostic, le suivi et l'étude de nombreuses
+pathologies. Parmi celles-ci, les tumeurs cérébrales
+représentent un problème particulièrement complexe en raison
+de leur diversité, de leur localisation et de leur
+hétérogénéité.
+
+L'imagerie par résonance magnétique (IRM) permet d'obtenir
+des informations détaillées sur les structures du cerveau
+et les anomalies pouvant être associées à une tumeur.
+Grâce à différentes séquences d'acquisition, elle fournit
+plusieurs représentations complémentaires des tissus
+cérébraux. Ces informations facilitent notamment
+l'identification des différentes composantes tumorales.
+
+Cependant, l'interprétation des images IRM et la délimitation
+précise des régions tumorales restent des tâches difficiles.
+Les formes, les dimensions et les caractéristiques des
+tumeurs peuvent varier considérablement d'un patient à
+un autre. De plus, certaines régions tumorales présentent
+des caractéristiques visuelles proches de celles des
+tissus environnants.
+
+Dans ce contexte, la segmentation automatique des tumeurs
+cérébrales constitue un domaine de recherche important.
+Elle consiste à identifier les pixels ou les voxels
+appartenant aux différentes régions tumorales afin de
+produire une représentation précise de leur localisation
+et de leur étendue.
+
+Ce chapitre présente les éléments médicaux et techniques
+nécessaires à la compréhension du projet. Il introduit
+les gliomes, les principales modalités d'imagerie par
+résonance magnétique, le principe de la segmentation
+tumorale ainsi que le dataset BraTS 2019 utilisé dans
+les expérimentations.
+
+\section{Présentation des tumeurs cérébrales}
+
+\subsection{Définition générale}
+
+Une tumeur cérébrale correspond à une croissance anormale
+de cellules à l'intérieur du cerveau ou dans les structures
+qui l'entourent. Elle peut être caractérisée par différentes
+propriétés biologiques et cliniques, notamment sa nature,
+sa localisation, son degré d'agressivité et sa vitesse
+d'évolution.
+
+Les tumeurs cérébrales ne constituent pas une maladie
+unique. Elles regroupent plusieurs catégories de lésions
+qui présentent des caractéristiques différentes.
+Parmi elles, les gliomes occupent une place importante
+dans les travaux de recherche consacrés à la segmentation
+des images cérébrales.
+
+Les gliomes sont des tumeurs qui se développent à partir
+de cellules appartenant au tissu glial ou présentant
+des caractéristiques associées à la lignée gliale.
+Leur apparence sur les images IRM dépend notamment de
+leur type, de leur grade et de leur composition.
+
+L'étude de ces tumeurs nécessite donc des outils capables
+de mettre en évidence leurs différentes composantes
+et de délimiter les zones concernées.
+
+\subsection{Gliomes de haut grade et de bas grade}
+
+Dans le contexte historique du dataset BraTS 2019,
+les gliomes sont notamment répartis en deux groupes :
+les gliomes de haut grade, désignés par HGG
+(\textit{High-Grade Glioma}), et les gliomes de bas grade,
+désignés par LGG (\textit{Low-Grade Glioma}).
+
+Les gliomes de haut grade présentent généralement
+un comportement plus agressif et peuvent être associés
+à des caractéristiques radiologiques plus hétérogènes.
+Certaines zones peuvent notamment présenter une
+rehaussement après injection de produit de contraste,
+une nécrose ou un œdème périphérique.
+
+Les gliomes de bas grade présentent généralement
+un comportement moins agressif. Leur apparence
+radiologique peut toutefois varier et leurs limites
+ne sont pas toujours faciles à distinguer des tissus
+cérébraux environnants.
+
+Cette distinction est importante pour comprendre
+la composition du dataset utilisé dans ce projet.
+Elle permet également de tenir compte de la diversité
+des cas lors de la préparation des données et de
+l'évaluation des modèles.
+
+Il convient de préciser que les catégories HGG et LGG
+sont reprises ici dans le contexte de la constitution
+historique du dataset BraTS 2019. Elles ne remplacent
+pas les classifications diagnostiques actuelles des
+tumeurs du système nerveux central \cite{Louis2021}.
+
+\section{Imagerie par résonance magnétique cérébrale}
+
+\subsection{Principe général de l'IRM}
+
+L'imagerie par résonance magnétique est une technique
+d'imagerie médicale permettant d'obtenir des
+représentations détaillées des organes et des tissus
+internes du corps humain.
+
+Elle repose sur le comportement des noyaux d'hydrogène
+lorsqu'ils sont placés dans un champ magnétique et
+soumis à des impulsions de radiofréquence. Les signaux
+émis par les tissus sont ensuite traités afin de
+reconstruire des images.
+
+Contrairement à certaines techniques d'imagerie,
+l'IRM n'utilise pas de rayonnements ionisants.
+Elle permet d'obtenir différentes représentations
+d'une même région anatomique en modifiant les paramètres
+d'acquisition.
+
+Dans l'étude des tumeurs cérébrales, plusieurs séquences
+sont utilisées de manière complémentaire. Chaque séquence
+met en évidence certaines propriétés des tissus et
+apporte des informations différentes sur les structures
+observées.
+
+Le dataset BraTS 2019 fournit principalement quatre
+modalités d'imagerie :
+
+\begin{itemize}
+    \item T1 : image pondérée en T1 ;
+    \item T1ce : image pondérée en T1 après injection
+    d'un produit de contraste ;
+    \item T2 : image pondérée en T2 ;
+    \item FLAIR : séquence
+    \textit{Fluid-Attenuated Inversion Recovery}.
+\end{itemize}
+
+L'utilisation conjointe de ces quatre modalités permet
+de disposer de plusieurs informations complémentaires
+sur les tissus cérébraux et les différentes régions
+tumorales.
+
+\subsection{Modalité T1}
+
+La séquence T1 fournit une représentation anatomique
+des structures cérébrales. Elle permet notamment
+d'observer les différentes régions du cerveau et
+d'obtenir des informations sur leur organisation.
+
+Dans une image pondérée en T1, les tissus présentent
+des niveaux de contraste caractéristiques. Cette
+modalité est particulièrement utile pour examiner
+les structures anatomiques et disposer d'une image
+de référence avant l'analyse des autres séquences.
+
+Cependant, la séquence T1 seule ne permet pas toujours
+de distinguer clairement les différentes composantes
+d'une tumeur cérébrale.
+
+Elle est donc généralement exploitée en complément
+des autres modalités disponibles.
+
+\subsection{Modalité T1ce}
+
+La séquence T1ce correspond à une acquisition T1
+réalisée après injection d'un produit de contraste,
+généralement à base de gadolinium.
+
+Ce produit de contraste permet de mettre en évidence
+certaines zones présentant une augmentation de leur
+rehaussement après injection.
+
+Dans le contexte de la segmentation des gliomes,
+cette modalité apporte notamment des informations
+utiles pour identifier la région tumorale rehaussée,
+désignée par ET (\textit{Enhancing Tumor}).
+
+Elle permet ainsi de compléter les informations
+anatomiques fournies par la séquence T1.
+
+\subsection{Modalité T2}
+
+La séquence T2 permet de mettre en évidence les
+différences de propriétés entre les tissus cérébraux.
+Les liquides présentent généralement un signal élevé
+dans cette modalité.
+
+Elle est particulièrement utile pour observer
+les anomalies associées à une augmentation de la
+quantité d'eau dans les tissus, notamment certaines
+zones œdémateuses entourant une tumeur.
+
+Dans le cadre de BraTS, la séquence T2 contribue
+à l'identification de l'étendue des anomalies
+périphériques à la région tumorale centrale.
+
+\subsection{Modalité FLAIR}
+
+La séquence FLAIR est une séquence particulière
+dérivée de l'imagerie pondérée en T2.
+
+Elle utilise une technique permettant de réduire
+le signal du liquide cérébrospinal (LCS), notamment
+dans les espaces où celui-ci est normalement présent.
+
+Cette suppression facilite l'observation de certaines
+anomalies du tissu cérébral qui pourraient être
+moins visibles sur une séquence T2 classique.
+
+Dans l'étude des gliomes, la séquence FLAIR est
+particulièrement intéressante pour observer les
+anomalies de signal associées à l'œdème péritumoral
+et à l'extension de la maladie dans les tissus
+environnants.
+
+\subsection{Complémentarité des quatre modalités}
+
+Les quatre modalités IRM apportent des informations
+différentes mais complémentaires.
+
+La séquence T1 fournit principalement des informations
+anatomiques, tandis que T1ce permet de mieux observer
+les zones présentant un rehaussement après injection
+du produit de contraste. La séquence T2 met en évidence
+les anomalies de signal associées notamment aux liquides,
+alors que FLAIR facilite l'observation de certaines
+anomalies en supprimant le signal du liquide
+cérébrospinal.
+
+L'association de ces modalités permet donc de disposer
+d'une représentation plus complète des tissus cérébraux
+que l'utilisation d'une seule séquence.
+
+Dans ce projet, les quatre modalités sont utilisées
+conjointement comme canaux d'entrée des modèles de
+Deep Learning. Chaque coupe est ainsi représentée
+par quatre canaux correspondant respectivement à
+T1, T1ce, T2 et FLAIR.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {irm_sequences.png}
+    \caption{Exemple des quatre modalités IRM utilisées
+    dans le dataset BraTS 2019 : T1, T1ce, T2 et FLAIR.}
+    \label{fig:irm_sequences}
+\end{figure}
+
+La figure \ref{fig:irm_sequences} illustre la complémentarité
+des quatre séquences. Bien qu'elles représentent la même
+région cérébrale, les différences de contraste permettent
+d'observer des caractéristiques distinctes des tissus.
+
+\section{Segmentation des tumeurs cérébrales}
+
+\subsection{Définition de la segmentation d'image}
+
+La segmentation d'image est une opération qui consiste
+à diviser une image en plusieurs régions selon certaines
+caractéristiques visuelles ou sémantiques.
+
+Dans le domaine médical, elle permet notamment de
+délimiter des organes, des tissus ou des structures
+pathologiques à partir d'images acquises par différentes
+techniques d'imagerie.
+
+Dans le cas des tumeurs cérébrales, l'objectif est
+d'identifier les régions appartenant à la tumeur
+et de les distinguer des autres éléments présents
+dans l'image.
+
+Contrairement à une simple classification d'image,
+qui consiste à attribuer une catégorie à une image
+complète, la segmentation attribue une classe à
+chaque pixel ou voxel de l'image.
+
+Elle permet donc de produire un masque dans lequel
+chaque position correspond à une catégorie déterminée.
+
+Pour le présent projet, la segmentation est réalisée
+sur des coupes bidimensionnelles issues des volumes
+IRM. Chaque pixel doit être associé à l'une des
+quatre classes définies dans les annotations.
+
+\subsection{Masques de segmentation}
+
+Un masque de segmentation est une image associée
+à une image médicale de référence. Il contient
+les annotations indiquant la catégorie à laquelle
+appartient chaque pixel ou voxel.
+
+Dans BraTS 2019, les masques sont fournis sous forme
+de volumes contenant des valeurs numériques
+correspondant aux différentes structures tumorales.
+
+Chaque valeur représente une classe précise.
+Les annotations permettent ainsi de disposer
+d'une référence pour entraîner et évaluer les
+modèles de segmentation.
+
+Dans ce projet, le masque est utilisé comme vérité
+terrain (\textit{Ground Truth}). Il représente
+la segmentation de référence à laquelle les
+prédictions des modèles seront comparées.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {segmentation.png}
+    \caption{Illustration du principe de segmentation
+    d'une tumeur cérébrale à partir d'une image IRM
+    et de son masque de référence.}
+    \label{fig:segmentation}
+\end{figure}
+
+La figure \ref{fig:segmentation} présente le principe
+général de la segmentation. L'image IRM fournit
+les informations visuelles, tandis que le masque
+représente les régions annotées.
+
+\subsection{Classes de segmentation dans BraTS 2019}
+
+Les annotations originales de BraTS 2019 distinguent
+trois principales composantes tumorales, auxquelles
+s'ajoute la classe correspondant aux pixels ou voxels
+non annotés comme appartenant à une région tumorale.
+
+Les valeurs originales des labels sont les suivantes :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Labels originaux utilisés dans BraTS 2019}
+    \label{tab:labels_brats_originaux}
+    \begin{tabular}{|c|l|p{8cm}|}
+        \hline
+        \textbf{Label} & \textbf{Classe} &
+        \textbf{Description} \\
+        \hline
+        0 & Fond &
+        Pixels ou voxels n'appartenant pas aux
+        régions tumorales annotées. \\
+        \hline
+        1 & NCR/NET &
+        Région correspondant au noyau tumoral
+        nécrotique et non rehaussé. \\
+        \hline
+        2 & ED &
+        Région correspondant à l'œdème péritumoral. \\
+        \hline
+        4 & ET &
+        Région correspondant à la tumeur rehaussée
+        après injection du produit de contraste. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+La classe NCR/NET regroupe les régions nécrotiques
+et non rehaussées dans une même annotation.
+La classe ED représente l'œdème péritumoral,
+tandis que la classe ET correspond à la région
+tumorale présentant un rehaussement après injection
+du produit de contraste.
+
+Ces annotations constituent les références utilisées
+pour apprendre aux modèles à distinguer les différentes
+composantes tumorales \cite{Brats2019,Menze2015,Bakas2017}.
+
+\subsection{Réencodage des labels dans le projet}
+
+Les labels originaux de BraTS 2019 utilisent les
+valeurs 0, 1, 2 et 4. Afin de faciliter la manipulation
+des classes pendant les expérimentations, un
+réencodage est appliqué au cours du prétraitement.
+
+L'opération consiste à remplacer la valeur 4 par
+la valeur 3, tout en conservant les autres valeurs.
+
+La correspondance obtenue est présentée dans
+le tableau suivant :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Correspondance entre les labels originaux
+    et les labels réencodés dans le projet}
+    \label{tab:remappage_labels}
+    \begin{tabular}{|c|c|l|}
+        \hline
+        \textbf{Label original} &
+        \textbf{Label réencodé} &
+        \textbf{Classe} \\
+        \hline
+        0 & 0 & Fond \\
+        \hline
+        1 & 1 & NCR/NET \\
+        \hline
+        2 & 2 & ED \\
+        \hline
+        4 & 3 & ET \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Après cette opération, les quatre classes utilisées
+dans les expérimentations sont donc :
+
+\begin{itemize}
+    \item Classe 0 : fond ;
+    \item Classe 1 : NCR/NET ;
+    \item Classe 2 : ED ;
+    \item Classe 3 : ET.
+\end{itemize}
+
+Ce réencodage ne modifie pas la signification
+des annotations. Il permet uniquement de disposer
+d'une représentation continue des quatre classes,
+avec des valeurs comprises entre 0 et 3.
+
+Il est important de distinguer ces labels réencodés
+des valeurs originales du dataset afin d'éviter
+toute confusion lors de l'interprétation des
+résultats.
+
+\subsection{Régions tumorales évaluées}
+
+En complément des quatre classes de segmentation,
+BraTS utilise trois régions tumorales principales
+pour l'évaluation des méthodes de segmentation :
+Whole Tumor (WT), Tumor Core (TC) et Enhancing
+Tumor (ET).
+
+Ces régions sont construites en regroupant certaines
+classes du masque de segmentation.
+
+\begin{itemize}
+    \item \textbf{Whole Tumor (WT) :} représente
+    l'ensemble de la région tumorale. Elle comprend
+    le noyau tumoral, la tumeur rehaussée et l'œdème.
+
+    \item \textbf{Tumor Core (TC) :} représente
+    le noyau tumoral. Elle regroupe la région
+    nécrotique et non rehaussée ainsi que la région
+    tumorale rehaussée.
+
+    \item \textbf{Enhancing Tumor (ET) :} représente
+    uniquement la région tumorale rehaussée après
+    injection du produit de contraste.
+\end{itemize}
+
+Dans les labels originaux de BraTS 2019, ces régions
+sont définies de la manière suivante :
+
+\[
+WT = \{1,2,4\}
+\]
+
+\[
+TC = \{1,4\}
+\]
+
+\[
+ET = \{4\}
+\]
+
+Toutefois, puisque le projet applique un réencodage
+de la classe originale 4 en classe 3, les définitions
+utilisées dans les expérimentations deviennent :
+
+\[
+WT = \{1,2,3\}
+\]
+
+\[
+TC = \{1,3\}
+\]
+
+\[
+ET = \{3\}
+\]
+
+Ces trois régions sont emboîtées les unes dans les
+autres : la région ET appartient à TC, tandis que
+TC appartient à WT.
+
+Cette organisation permet d'évaluer les modèles
+à différents niveaux. La région WT mesure la capacité
+à délimiter l'ensemble de la tumeur, TC se concentre
+sur son noyau et ET évalue plus spécifiquement
+la région rehaussée.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {brats_regions.png}
+    \caption{Représentation des trois régions tumorales
+    évaluées dans BraTS : Whole Tumor (WT), Tumor Core
+    (TC) et Enhancing Tumor (ET).}
+    \label{fig:brats_regions}
+\end{figure}
+
+La figure \ref{fig:brats_regions} permet de visualiser
+les relations entre les différentes régions tumorales.
+Elle illustre notamment le fait que WT englobe TC,
+et que TC contient ET.
+
+\section{Présentation du dataset BraTS 2019}
+
+\subsection{Présentation générale}
+
+Le dataset BraTS (\textit{Brain Tumor Segmentation})
+est un ensemble de données destiné à la recherche
+sur la segmentation automatique des tumeurs cérébrales
+à partir d'images IRM multimodales.
+
+Il a été développé dans le cadre du challenge
+international consacré à la segmentation des tumeurs
+cérébrales. Son objectif est de fournir des données
+d'imagerie et des annotations de référence permettant
+d'étudier et d'évaluer différentes méthodes de
+segmentation.
+
+L'édition 2019 repose sur des acquisitions IRM
+préopératoires provenant de plusieurs institutions.
+Les données comprennent des images acquises selon
+différents protocoles cliniques et annotées suivant
+un protocole commun.
+
+Les masques de référence ont été réalisés par des
+annotateurs et validés par des neuroradiologues
+expérimentés. Les données ont également fait l'objet
+d'opérations de prétraitement avant leur distribution,
+notamment le recalage vers un même modèle anatomique,
+l'interpolation à une résolution commune et le
+retrait du crâne \cite{Brats2019}.
+
+BraTS 2019 constitue ainsi une base adaptée à l'étude
+de la segmentation des différentes composantes
+des gliomes.
+
+\subsection{Composition du dataset utilisé}
+
+Le projet utilise la partie d'entraînement du dataset
+BraTS 2019, qui contient 335 patients répartis en
+deux groupes : HGG et LGG.
+
+La répartition est la suivante :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Répartition des patients dans le dataset
+    BraTS 2019 utilisé}
+    \label{tab:composition_brats}
+    \begin{tabular}{|l|r|r|}
+        \hline
+        \textbf{Groupe} &
+        \textbf{Nombre de patients} &
+        \textbf{Pourcentage} \\
+        \hline
+        HGG & 259 & 77,31\,\% \\
+        \hline
+        LGG & 76 & 22,69\,\% \\
+        \hline
+        \textbf{Total} & \textbf{335} &
+        \textbf{100\,\%} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+La majorité des patients appartient donc au groupe
+HGG, tandis que le groupe LGG représente une proportion
+plus faible de l'ensemble.
+
+Cette répartition doit être prise en considération
+lors de la constitution des ensembles d'entraînement,
+de validation et de test. Dans ce projet, les patients
+sont répartis en conservant la proportion des groupes
+HGG et LGG dans chaque ensemble.
+
+La répartition détaillée des patients sera présentée
+dans le chapitre consacré à la méthodologie et au
+prétraitement des données.
+
+\subsection{Modalités disponibles pour chaque patient}
+
+Pour chaque patient, le dataset fournit quatre volumes
+IRM correspondant aux modalités T1, T1ce, T2 et FLAIR,
+ainsi qu'un volume de segmentation associé.
+
+Chaque modalité représente le même patient et la même
+région anatomique, mais selon une séquence d'acquisition
+différente.
+
+Les quatre volumes sont donc complémentaires et
+peuvent être associés pour construire une représentation
+multicanale de chaque coupe cérébrale.
+
+Le masque de segmentation contient les annotations
+des différentes composantes tumorales. Il sert de
+référence pour l'apprentissage et l'évaluation
+des modèles.
+
+L'organisation des données peut être résumée ainsi :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Fichiers disponibles pour chaque patient}
+    \label{tab:fichiers_patient}
+    \begin{tabular}{|l|l|p{7cm}|}
+        \hline
+        \textbf{Fichier} &
+        \textbf{Modalité} &
+        \textbf{Rôle} \\
+        \hline
+        \texttt{*t1.nii.gz} &
+        T1 &
+        Informations anatomiques du cerveau. \\
+        \hline
+        \texttt{*t1ce.nii.gz} &
+        T1ce &
+        Informations après injection du produit
+        de contraste. \\
+        \hline
+        \texttt{*t2.nii.gz} &
+        T2 &
+        Informations sur les tissus et les anomalies
+        de signal. \\
+        \hline
+        \texttt{*flair.nii.gz} &
+        FLAIR &
+        Mise en évidence de certaines anomalies
+        et de l'œdème. \\
+        \hline
+        \texttt{*seg.nii.gz} &
+        Segmentation &
+        Masque de référence contenant les annotations
+        tumorales. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Les noms de fichiers exacts peuvent varier selon
+l'identifiant du patient, mais leur organisation
+reste identique dans le dataset utilisé.
+
+\subsection{Format et dimensions des données}
+
+Les volumes du dataset sont fournis au format NIfTI,
+généralement avec l'extension \texttt{.nii.gz}.
+Ce format est couramment utilisé en imagerie médicale
+pour stocker des données volumétriques ainsi que
+des informations spatiales associées.
+
+Contrairement à une image classique en deux dimensions,
+un volume IRM contient plusieurs coupes représentant
+différentes positions anatomiques.
+
+Dans BraTS 2019, les volumes prétraités présentent
+une dimension de :
+
+\[
+240 \times 240 \times 155
+\]
+
+Cela signifie que chaque volume comprend 240 pixels
+dans une première dimension spatiale, 240 pixels
+dans la deuxième dimension et 155 coupes dans la
+troisième dimension.
+
+Les données sont également interpolées à une
+résolution isotrope de 1 mm, c'est-à-dire que
+les dimensions spatiales des voxels sont uniformisées.
+
+Cette standardisation facilite l'exploitation
+des volumes provenant de différents patients et
+de différents protocoles d'acquisition.
+
+Dans le cadre du projet, les volumes tridimensionnels
+seront ensuite exploités sous forme de coupes
+bidimensionnelles. Chaque coupe conservera une
+résolution spatiale de 240 × 240 pixels.
+
+\subsection{Représentation des données pour le projet}
+
+Le projet repose sur une approche de segmentation
+2D. Les volumes IRM sont donc transformés en une
+succession de coupes bidimensionnelles.
+
+Pour chaque position du volume, les quatre modalités
+correspondantes sont associées afin de construire
+une image à quatre canaux.
+
+La représentation d'une coupe utilisée en entrée
+est donc :
+
+\[
+X \in \mathbb{R}^{240 \times 240 \times 4}
+\]
+
+Les quatre canaux correspondent respectivement
+aux modalités :
+
+\[
+X = [T1,\ T1ce,\ T2,\ FLAIR]
+\]
+
+Le masque associé à cette coupe est représenté
+par une matrice de dimensions :
+
+\[
+Y \in \mathbb{N}^{240 \times 240}
+\]
+
+Chaque élément de cette matrice contient une valeur
+comprise entre 0 et 3, correspondant à l'une des
+quatre classes définies précédemment.
+
+Ainsi, chaque exemple utilisé pour les expérimentations
+est constitué d'une image multicanale et de son
+masque de segmentation correspondant.
+
+Cette organisation permet d'utiliser les mêmes
+données d'entrée et les mêmes annotations pour
+l'entraînement du CNN simple et du U-Net 2D.
+
+Les opérations détaillées de vérification, de
+normalisation, de réencodage et d'extraction des
+coupes seront présentées dans le chapitre 3.
+
+\section{Analyse exploratoire des données}
+
+\subsection{Observation des modalités IRM}
+
+Avant d'utiliser les données dans les expérimentations,
+il est important d'observer les différentes modalités
+et de comprendre les informations qu'elles apportent.
+
+L'analyse visuelle permet notamment de vérifier
+la cohérence entre les quatre séquences d'un même
+patient et d'observer les différences de contraste
+entre les modalités.
+
+Elle permet également de constater que les régions
+tumorales ne présentent pas nécessairement le même
+aspect sur toutes les séquences.
+
+Certaines zones sont plus visibles sur T1ce,
+tandis que d'autres anomalies peuvent être mieux
+observées sur T2 ou FLAIR.
+
+Cette complémentarité justifie l'utilisation
+simultanée des quatre modalités dans les modèles
+de segmentation.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]
+    {analyse_exploratoire_patient.png}
+    \caption{Exemple d'analyse exploratoire d'un patient :
+    visualisation des modalités IRM et du masque de
+    segmentation associé.}
+    \label{fig:analyse_exploratoire}
+\end{figure}
+
+La figure \ref{fig:analyse_exploratoire} présente
+un exemple de patient à travers ses différentes
+modalités et son masque de segmentation.
+
+Cette visualisation permet de constater que les
+modalités apportent des informations complémentaires
+et que le masque identifie les régions tumorales
+à partir des annotations de référence.
+
+\subsection{Répartition des classes de segmentation}
+
+Les masques de segmentation contiennent quatre
+classes après le réencodage effectué dans le projet :
+le fond, NCR/NET, ED et ET.
+
+Cependant, ces classes ne représentent pas
+nécessairement des proportions identiques dans
+les images.
+
+La classe correspondant au fond regroupe les
+pixels qui ne sont pas annotés comme appartenant
+aux régions tumorales. Elle peut donc occuper
+une partie importante de l'image.
+
+Les différentes régions tumorales présentent
+également des tailles variables. Certaines
+composantes, notamment la région rehaussée,
+peuvent occuper une surface plus réduite que
+les autres régions.
+
+Cette différence de représentation est appelée
+déséquilibre des classes.
+
+Elle constitue un élément important à prendre
+en considération dans les tâches de segmentation,
+car un modèle peut obtenir des résultats globalement
+satisfaisants sur les classes majoritaires tout
+en rencontrant des difficultés pour identifier
+les régions tumorales moins représentées.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {desequilibre_classes.png}
+    \caption{Répartition des classes de segmentation
+    dans les données étudiées.}
+    \label{fig:desequilibre_classes}
+\end{figure}
+
+La figure \ref{fig:desequilibre_classes} illustre
+la répartition des classes observée lors de
+l'analyse des masques.
+
+Cette observation souligne l'importance de prendre
+en compte les différentes classes lors de la
+conception des modèles et du choix des fonctions
+de perte. Ces aspects seront approfondis dans
+le chapitre consacré aux fondements théoriques.
+
+\subsection{Variabilité des cas tumoraux}
+
+Les données BraTS présentent une diversité importante
+entre les patients.
+
+Les tumeurs peuvent varier selon leur localisation,
+leur forme, leur volume et la représentation de
+leurs différentes composantes.
+
+Même au sein d'un même groupe de gliomes, les
+images peuvent présenter des différences visuelles
+importantes.
+
+Cette variabilité rend la segmentation complexe,
+car les modèles doivent apprendre à reconnaître
+des structures tumorales qui ne présentent pas
+toujours une apparence identique.
+
+Elle justifie également l'utilisation d'un ensemble
+de patients suffisamment diversifié pour permettre
+aux modèles d'apprendre différentes configurations
+tumorales.
+
+\section{Intérêt du dataset pour la segmentation par Deep Learning}
+
+Le dataset BraTS 2019 présente plusieurs caractéristiques
+intéressantes pour le développement de modèles
+de segmentation fondés sur le Deep Learning.
+
+Tout d'abord, il fournit quatre modalités IRM
+complémentaires pour chaque patient. Cette
+représentation multicanale permet aux modèles
+d'exploiter plusieurs types d'informations
+visuelles au cours de l'apprentissage.
+
+Ensuite, les données sont accompagnées de masques
+de segmentation annotés. Ces annotations constituent
+les références nécessaires à l'apprentissage
+supervisé : le modèle reçoit une image en entrée
+et apprend à produire une segmentation qui se
+rapproche du masque de référence.
+
+Enfin, les dimensions standardisées des volumes
+facilitent la préparation des données et leur
+exploitation dans des architectures de réseaux
+de neurones.
+
+Dans ce projet, les volumes sont exploités sous
+forme de coupes 2D. Chaque coupe possède quatre
+canaux en entrée et un masque de segmentation
+en sortie.
+
+Cette représentation est utilisée pour entraîner
+deux architectures de Deep Learning :
+
+\begin{itemize}
+    \item un CNN simple, utilisé comme modèle
+    de référence ;
+    \item un U-Net 2D, reposant sur une structure
+    encodeur-décodeur et des connexions de saut.
+\end{itemize}
+
+Les deux modèles utilisent les mêmes modalités,
+les mêmes conventions de labels et les mêmes
+ensembles de patients. Leur comparaison permettra
+d'étudier l'influence de leur architecture sur
+la qualité des segmentations produites.
+
+\section{Limites et difficultés liées aux données}
+
+Malgré ses qualités, le dataset BraTS 2019 présente
+plusieurs difficultés qui doivent être prises
+en considération lors de la réalisation du projet.
+
+\subsection{Hétérogénéité des images}
+
+Les images proviennent de plusieurs institutions
+et de différents protocoles d'acquisition.
+Elles peuvent donc présenter des variations
+d'intensité et de contraste.
+
+Même après les opérations de standardisation
+effectuées avant leur distribution, les données
+conservent une certaine variabilité entre les
+patients.
+
+Cette hétérogénéité peut compliquer l'apprentissage,
+car les modèles doivent identifier les structures
+tumorales malgré les différences de représentation
+des images.
+
+\subsection{Déséquilibre entre les classes}
+
+Les classes de segmentation ne possèdent pas
+nécessairement le même nombre de pixels.
+
+Le fond peut occuper une proportion importante
+des images, tandis que certaines régions tumorales
+sont plus limitées en surface.
+
+Ce déséquilibre peut influencer l'apprentissage
+et rendre plus difficile l'identification des
+classes moins représentées.
+
+Il est donc important de choisir des méthodes
+d'entraînement et des fonctions de perte adaptées
+à la segmentation multiclasse.
+
+\subsection{Variabilité des régions tumorales}
+
+Les régions tumorales présentent des formes,
+des dimensions et des organisations différentes
+selon les patients.
+
+Certaines tumeurs peuvent présenter des contours
+irréguliers, des zones internes hétérogènes ou
+des régions périphériques difficiles à délimiter.
+
+Cette diversité constitue une difficulté importante
+pour la segmentation automatique.
+
+\subsection{Limites de la représentation 2D}
+
+Dans ce projet, les volumes IRM sont exploités
+sous forme de coupes bidimensionnelles.
+
+Cette approche permet de travailler sur des images
+de dimensions 240 × 240 pixels et de limiter
+la quantité de données traitées simultanément
+par rapport à une approche volumétrique 3D.
+
+Cependant, une coupe 2D ne contient pas directement
+l'ensemble des informations présentes dans les
+coupes voisines.
+
+Les relations entre les différentes positions
+du volume doivent donc être prises en considération
+avec prudence lors de l'interprétation des
+segmentations obtenues.
+
+Le choix de cette approche, ainsi que ses avantages
+et ses limites par rapport aux architectures 3D,
+sera étudié plus en détail dans le chapitre
+consacré aux fondements théoriques.
+
+\section{Conclusion du chapitre}
+
+Ce chapitre a présenté le contexte médical et
+les caractéristiques du dataset utilisé dans
+le cadre de ce projet de segmentation des tumeurs
+cérébrales.
+
+La présentation des gliomes a permis d'introduire
+les principales catégories de patients présentes
+dans BraTS 2019, notamment les groupes HGG et LGG.
+
+Les différentes modalités d'imagerie par résonance
+magnétique ont ensuite été décrites. Les séquences
+T1, T1ce, T2 et FLAIR apportent des informations
+complémentaires sur les structures cérébrales
+et les différentes composantes tumorales.
+
+Le principe de la segmentation a également été
+présenté, ainsi que les quatre classes utilisées
+dans les annotations. Une distinction a été faite
+entre les labels originaux de BraTS 2019 et les
+labels réencodés dans le projet, dans lesquels
+la classe originale 4 devient la classe 3.
+
+Les trois régions tumorales WT, TC et ET ont
+ensuite été définies afin de préciser les
+regroupements de classes qui seront utilisés
+pour l'évaluation des modèles.
+
+Enfin, le dataset BraTS 2019 a été présenté à
+travers sa composition, ses modalités, son format
+et ses principales caractéristiques. L'analyse
+exploratoire a permis de mettre en évidence la
+complémentarité des images IRM, le déséquilibre
+des classes et la variabilité des régions tumorales.
+
+Ces éléments constituent la base nécessaire à
+la réalisation des expérimentations. Le chapitre
+suivant présentera les fondements théoriques du
+Deep Learning, les réseaux de neurones convolutifs
+et les architectures de segmentation étudiées,
+notamment le CNN, U-Net 2D, U-Net 3D et U-Net++.
+
+% ================= FIN CHAPITRE 1 =================
+% =========================================================
+% CHAPITRE 2 : FONDEMENTS THÉORIQUES ET ÉTAT DE L'ART
+% =========================================================
+
+\chapter{Fondements théoriques et état de l'art}
+
+\section{Introduction}
+
+La segmentation automatique des tumeurs cérébrales à partir
+d'images par résonance magnétique constitue une tâche importante
+dans le domaine de l'imagerie médicale. Elle consiste à identifier
+et à délimiter les différentes régions tumorales présentes dans
+les images cérébrales afin de produire une représentation précise
+de leur localisation et de leur étendue.
+
+Dans ce contexte, les approches fondées sur le Deep Learning
+occupent une place importante. Contrairement aux méthodes
+nécessitant une définition manuelle détaillée des caractéristiques
+visuelles, les réseaux de neurones profonds apprennent
+progressivement des représentations pertinentes à partir des
+données d'entraînement \cite{goodfellow2016,lecun2015}.
+
+Ce chapitre présente les principaux concepts théoriques nécessaires
+à la compréhension des architectures utilisées dans ce projet.
+Il aborde les réseaux de neurones convolutifs, la segmentation
+d'images médicales, une architecture CNN simple, ainsi que les
+architectures U-Net 2D, U-Net 3D et U-Net++.
+
+Une attention particulière est accordée à U-Net 2D, qui constitue
+l'une des deux architectures expérimentales retenues dans ce
+travail. Le CNN simple sera utilisé comme modèle de référence
+afin de comparer les performances de deux approches de
+segmentation fondées sur le Deep Learning.
+
+\section{Les fondements du Deep Learning}
+
+\subsection{Définition du Deep Learning}
+
+Le Deep Learning, ou apprentissage profond, est une branche de
+l'intelligence artificielle fondée sur l'utilisation de réseaux
+de neurones artificiels comportant plusieurs couches de calcul.
+
+Ces couches permettent au modèle d'apprendre progressivement
+des représentations de plus en plus complexes à partir des
+données. Dans le cas d'une image, les premières couches peuvent
+identifier des caractéristiques simples, comme les contours et
+les variations d'intensité. Les couches suivantes peuvent ensuite
+combiner ces informations pour reconnaître des structures plus
+complexes.
+
+Le principe général du Deep Learning repose sur l'apprentissage
+automatique des paramètres du réseau à partir d'exemples.
+Les paramètres sont ajustés pendant l'entraînement afin de
+réduire l'écart entre les prédictions du modèle et les résultats
+attendus \cite{lecun2015,goodfellow2016}.
+
+\subsection{Structure générale d'un réseau de neurones}
+
+Un réseau de neurones artificiels est constitué de plusieurs
+couches organisées successivement :
+
+\begin{itemize}
+    \item \textbf{Couche d'entrée :} reçoit les données à traiter,
+    par exemple une image médicale.
+    \item \textbf{Couches cachées :} effectuent des opérations
+    mathématiques afin d'extraire et de transformer les
+    caractéristiques des données.
+    \item \textbf{Couche de sortie :} produit le résultat final
+    du réseau, par exemple une prédiction pour chaque pixel.
+\end{itemize}
+
+Chaque neurone reçoit des valeurs en entrée, leur applique des
+poids, ajoute un biais et transmet le résultat à une fonction
+d'activation.
+
+Une représentation simplifiée du calcul effectué par un neurone
+est donnée par :
+
+\[
+z = \sum_{i=1}^{n} w_i x_i + b
+\]
+
+où :
+
+\begin{itemize}
+    \item $x_i$ représente une valeur d'entrée ;
+    \item $w_i$ représente le poids associé à cette entrée ;
+    \item $b$ représente le biais ;
+    \item $z$ représente le résultat avant activation.
+\end{itemize}
+
+La fonction d'activation transforme ensuite cette valeur afin
+d'introduire une non-linéarité dans le réseau.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]
+    {reseau_neurones_brat.png}
+    \caption{Représentation simplifiée d'un réseau de neurones
+    artificiels.}
+    \label{fig:reseau_neurones}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\subsection{Fonctions d'activation}
+
+Les fonctions d'activation permettent au réseau de modéliser
+des relations non linéaires entre les données d'entrée et les
+sorties.
+
+Parmi les fonctions couramment utilisées, on distingue :
+
+\begin{itemize}
+    \item \textbf{ReLU :} conserve les valeurs positives et
+    remplace les valeurs négatives par zéro.
+    \item \textbf{Sigmoïde :} transforme une valeur en un
+    résultat compris entre 0 et 1.
+    \item \textbf{Softmax :} transforme les scores de sortie
+    en probabilités dont la somme est égale à 1.
+\end{itemize}
+
+La fonction ReLU est fréquemment utilisée dans les couches
+intermédiaires des réseaux convolutifs. La fonction Softmax
+peut être utilisée dans la couche de sortie pour réaliser une
+classification pixel par pixel.
+
+\subsection{Apprentissage et rétropropagation}
+
+L'entraînement d'un réseau de neurones consiste à ajuster ses
+paramètres afin de minimiser une fonction de perte.
+
+Le processus comprend généralement les étapes suivantes :
+
+\begin{enumerate}
+    \item Le réseau reçoit les données d'entrée.
+    \item Une propagation avant calcule les prédictions.
+    \item Une fonction de perte mesure l'écart entre les
+    prédictions et les annotations de référence.
+    \item La rétropropagation calcule les gradients de cette
+    erreur par rapport aux paramètres du réseau.
+    \item Un optimiseur met à jour les paramètres afin de
+    réduire progressivement la fonction de perte.
+\end{enumerate}
+
+Ce processus est répété sur plusieurs itérations et époques
+jusqu'à ce que le modèle apprenne à produire des prédictions
+satisfaisantes.
+
+\section{Les réseaux de neurones convolutifs (CNN)}
+
+\subsection{Définition}
+
+Un réseau de neurones convolutif, ou CNN
+(Convolutional Neural Network), est une architecture de
+Deep Learning particulièrement adaptée au traitement des images.
+
+Il exploite la structure spatiale des données grâce à des
+opérations de convolution. Ces opérations permettent d'extraire
+des caractéristiques visuelles telles que les contours,
+les textures, les formes et les structures présentes dans
+une image \cite{lecun2015,goodfellow2016}.
+
+Dans le domaine de l'imagerie médicale, les CNN peuvent être
+utilisés pour classifier des images, détecter des anomalies
+ou réaliser une segmentation pixel par pixel.
+
+\subsection{Opération de convolution}
+
+La convolution constitue l'une des opérations fondamentales
+d'un CNN. Elle consiste à appliquer un filtre, également appelé
+noyau de convolution, sur différentes régions de l'image.
+
+Le filtre parcourt l'image et effectue des opérations
+mathématiques sur les valeurs des pixels. Le résultat est
+une carte de caractéristiques, appelée feature map.
+
+Plusieurs filtres peuvent être appris simultanément afin
+d'identifier différentes caractéristiques visuelles.
+
+\subsection{Opération de MaxPooling}
+
+Le MaxPooling est une opération de sous-échantillonnage
+qui permet de réduire les dimensions spatiales des cartes
+de caractéristiques.
+
+Pour chaque région considérée, l'opération conserve
+la valeur maximale. Cette réduction permet de diminuer
+la quantité de calculs et de rendre les représentations
+plus compactes.
+
+\subsection{Fonctionnement général d'un CNN}
+
+Un CNN combine généralement plusieurs opérations :
+
+\begin{itemize}
+    \item Les convolutions extraient les caractéristiques
+    de l'image.
+    \item Les fonctions d'activation introduisent des
+    transformations non linéaires.
+    \item Les opérations de pooling réduisent progressivement
+    les dimensions spatiales.
+    \item Les couches finales produisent les prédictions
+    attendues par le modèle.
+\end{itemize}
+
+Dans une tâche de segmentation, le réseau doit conserver
+ou reconstruire les informations spatiales nécessaires
+afin de produire une prédiction pour chaque pixel.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]
+    {convolution_pooling_brat.png}
+    \caption{Illustration des opérations de convolution
+    et de MaxPooling dans un réseau CNN.}
+    \label{fig:convolution_pooling}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\section{La segmentation d'images médicales}
+
+\subsection{Définition de la segmentation}
+
+La segmentation d'images consiste à attribuer une classe
+à chaque pixel ou voxel d'une image afin de distinguer
+les différentes régions qui la composent.
+
+Contrairement à une classification classique, qui attribue
+une seule catégorie à une image entière, la segmentation
+produit une carte détaillée des régions présentes dans
+l'image.
+
+Dans le cadre de ce projet, l'objectif est de segmenter
+les régions tumorales du cerveau à partir des images IRM
+du dataset BraTS 2019.
+
+\subsection{Segmentation multi-classes}
+
+Le problème étudié est une segmentation multi-classes.
+Chaque pixel de l'image appartient à l'une des quatre
+catégories suivantes :
+
+\begin{itemize}
+    \item \textbf{Classe 0 :} arrière-plan (Background).
+    \item \textbf{Classe 1 :} NCR/NET, correspondant à la
+    région nécrotique et à la tumeur non rehaussée.
+    \item \textbf{Classe 2 :} ED, correspondant à l'œdème.
+    \item \textbf{Classe 3 :} ET, correspondant à la tumeur
+    rehaussée.
+\end{itemize}
+
+Les étiquettes originales du dataset BraTS utilisent notamment
+la valeur 4 pour la région tumorale rehaussée. Dans le cadre
+du prétraitement présenté dans le chapitre précédent,
+cette valeur est remappée vers la classe 3.
+
+\subsection{Les modalités IRM en entrée}
+
+Le dataset BraTS 2019 fournit quatre modalités d'imagerie
+par résonance magnétique :
+
+\begin{itemize}
+    \item T1 ;
+    \item T1ce ;
+    \item T2 ;
+    \item FLAIR.
+\end{itemize}
+
+Ces modalités apportent des informations complémentaires
+sur les tissus cérébraux et les régions tumorales.
+
+Dans ce projet, les quatre modalités sont utilisées
+simultanément comme canaux d'entrée des modèles.
+Chaque coupe axiale possède ainsi une dimension spatiale
+de $240 \times 240$ pixels et quatre canaux.
+
+La forme générale d'une entrée est donc :
+
+\[
+X \in \mathbb{R}^{240 \times 240 \times 4}
+\]
+
+La sortie attendue est une carte de segmentation de
+dimensions :
+
+\[
+Y \in \{0,1,2,3\}^{240 \times 240}
+\]
+
+\section{Architecture du CNN simple utilisée comme référence}
+
+\subsection{Principe général}
+
+Afin de disposer d'une première architecture de référence,
+ce projet utilise un CNN simple destiné à la segmentation
+des tumeurs cérébrales.
+
+Cette architecture permet d'étudier la capacité d'un réseau
+convolutif relativement compact à extraire des caractéristiques
+visuelles à partir des quatre modalités IRM.
+
+Contrairement à U-Net, cette architecture ne repose pas
+sur une organisation symétrique complexe entre un encodeur
+et un décodeur avec des connexions de saut à plusieurs
+niveaux.
+
+\subsection{Organisation de l'architecture}
+
+La partie d'extraction des caractéristiques repose sur
+les opérations suivantes :
+
+\begin{enumerate}
+    \item Une première couche Conv2D accompagnée d'une
+    fonction d'activation ReLU.
+    \item Une première opération MaxPooling2D pour réduire
+    les dimensions spatiales.
+    \item Une deuxième couche Conv2D accompagnée d'une
+    fonction d'activation ReLU.
+    \item Une deuxième opération MaxPooling2D.
+\end{enumerate}
+
+Cette organisation permet d'extraire progressivement
+des caractéristiques à partir des images IRM.
+
+Après cette étape, une partie de reconstruction spatiale
+permet de retrouver une résolution compatible avec
+la segmentation attendue.
+
+La couche de sortie produit une prédiction pour chaque
+pixel et distingue les quatre classes du problème.
+
+\subsection{Entrée et sortie du modèle}
+
+Le CNN reçoit une image contenant les quatre modalités
+IRM sous la forme d'un tenseur de dimensions :
+
+\[
+240 \times 240 \times 4
+\]
+
+La sortie doit permettre de produire quatre scores
+de classification pour chaque pixel, correspondant
+aux quatre classes définies précédemment.
+
+La prédiction finale est obtenue en sélectionnant,
+pour chaque pixel, la classe ayant le score le plus élevé.
+
+\subsection{Rôle du CNN dans le projet}
+
+Le CNN simple constitue le modèle de référence de
+l'expérimentation. Il permet d'évaluer les performances
+d'une architecture convolutive compacte avant de les
+comparer à celles d'une architecture U-Net 2D.
+
+Cette comparaison permettra notamment d'étudier
+l'intérêt des connexions de saut et de la structure
+encodeur-décodeur dans la segmentation des régions
+tumorales.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {architecture_cnn_simple.png}
+    \caption{Architecture conceptuelle du CNN simple
+    utilisé comme modèle de référence dans ce projet.}
+    \label{fig:architecture_cnn_simple}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\textit{Remarque : ce schéma est conceptuel ; la reconstruction spatiale et la couche de sortie devront être confirmées à partir de l'implémentation Python finale.}
+
+\section{Architecture U-Net 2D}
+
+\subsection{Présentation générale}
+
+U-Net est une architecture de réseau de neurones convolutif
+initialement proposée par Ronneberger, Fischer et Brox
+en 2015 pour la segmentation d'images biomédicales
+\cite{ronneberger2015}.
+
+Son architecture se distingue par une organisation
+en forme de U composée de deux parties principales :
+un chemin contractant, appelé encodeur, et un chemin
+expansif, appelé décodeur.
+
+L'encodeur permet d'extraire progressivement des
+caractéristiques de l'image, tandis que le décodeur
+reconstruit une représentation spatiale détaillée
+afin de produire une segmentation précise.
+
+\subsection{L'encodeur}
+
+L'encodeur correspond à la partie descendante du réseau.
+
+Il applique successivement des opérations de convolution
+et de sous-échantillonnage. À chaque niveau, les dimensions
+spatiales diminuent tandis que le nombre de cartes de
+caractéristiques augmente généralement.
+
+Cette organisation permet au réseau de capturer des
+informations de plus en plus abstraites et de comprendre
+le contexte global de l'image.
+
+\subsection{Le décodeur}
+
+Le décodeur correspond à la partie ascendante du réseau.
+
+Il permet de reconstruire progressivement les dimensions
+spatiales des représentations extraites par l'encodeur.
+
+Les opérations de suréchantillonnage permettent
+d'augmenter la résolution des cartes de caractéristiques.
+Elles sont accompagnées de convolutions destinées
+à affiner les informations reconstruites.
+
+\subsection{Les connexions de saut}
+
+L'une des caractéristiques principales de U-Net est
+l'utilisation de connexions de saut, ou skip connections.
+
+Ces connexions transmettent directement au décodeur
+des informations provenant des niveaux correspondants
+de l'encodeur.
+
+Elles permettent de combiner les informations
+sémantiques extraites à faible résolution avec les
+informations spatiales détaillées conservées à des
+résolutions plus élevées.
+
+Cette combinaison est particulièrement intéressante
+pour la segmentation médicale, où la localisation
+précise des contours des structures est importante
+\cite{ronneberger2015}.
+
+\subsection{Adaptation de U-Net au dataset BraTS 2019}
+
+Dans ce projet, U-Net est utilisé sous une forme 2D.
+Chaque entrée correspond à une coupe axiale contenant
+les quatre modalités IRM du patient.
+
+La dimension de l'entrée est :
+
+\[
+X \in \mathbb{R}^{240 \times 240 \times 4}
+\]
+
+Le réseau doit produire une segmentation de même
+résolution spatiale, avec quatre classes :
+
+\[
+Y \in \{0,1,2,3\}^{240 \times 240}
+\]
+
+La dernière couche du réseau permet de produire
+les scores associés aux différentes classes pour
+chaque pixel.
+
+Une fonction Softmax peut être utilisée pour transformer
+ces scores en probabilités. La classe prédite correspond
+alors à celle possédant la probabilité la plus élevée.
+
+\subsection{Intérêt de U-Net pour la segmentation cérébrale}
+
+U-Net présente plusieurs avantages pour la segmentation
+des tumeurs cérébrales :
+
+\begin{itemize}
+    \item Il combine les informations locales et
+    contextuelles.
+    \item Les connexions de saut facilitent la
+    récupération des détails spatiaux.
+    \item Il permet de produire une segmentation
+    pixel par pixel.
+    \item Son architecture est adaptée aux tâches
+    de segmentation d'images biomédicales.
+\end{itemize}
+
+Ces caractéristiques justifient son choix comme
+deuxième architecture expérimentale dans ce projet.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {unet_2d_brats.png}
+    \caption{Architecture générale de U-Net 2D adaptée
+    à la segmentation des images IRM cérébrales.}
+    \label{fig:unet_2d}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\section{Architecture U-Net 3D}
+
+\subsection{Présentation générale}
+
+U-Net 3D constitue une extension de l'architecture
+U-Net classique. Elle a été proposée afin de traiter
+directement des données volumétriques plutôt que
+des images individuelles \cite{cicek2016}.
+
+Alors que U-Net 2D utilise des opérations appliquées
+sur des images en deux dimensions, U-Net 3D exploite
+des convolutions et des opérations de sous-échantillonnage
+en trois dimensions.
+
+\subsection{Principe de fonctionnement}
+
+Le fonctionnement général de U-Net 3D reste proche
+de celui de U-Net 2D.
+
+Il comporte un encodeur qui extrait les caractéristiques
+du volume, un décodeur qui reconstruit progressivement
+la résolution spatiale et des connexions de saut
+qui transmettent les informations entre les niveaux
+correspondants.
+
+La différence principale concerne la nature des
+opérations utilisées : les convolutions 3D traitent
+simultanément les dimensions spatiales et la profondeur
+du volume.
+
+Le réseau peut ainsi exploiter les relations entre
+les coupes successives d'une même acquisition IRM.
+
+\subsection{Avantages et contraintes}
+
+L'utilisation de volumes complets permet de prendre
+en compte le contexte tridimensionnel des structures
+cérébrales.
+
+Cependant, les architectures 3D nécessitent généralement
+davantage de ressources matérielles, notamment en
+mémoire GPU, puisque les données traitées possèdent
+une dimension supplémentaire.
+
+Leur entraînement peut donc être plus exigeant
+en mémoire et en temps de calcul.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]
+    {unet_3d_brats.png}
+    \caption{Représentation conceptuelle de l'architecture
+    U-Net 3D pour la segmentation volumétrique.}
+    \label{fig:unet_3d}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\section{Architecture U-Net++}
+
+\subsection{Présentation générale}
+
+U-Net++ est une architecture proposée par Zhou et
+ses collaborateurs comme une évolution de U-Net.
+Elle vise notamment à améliorer la fusion des
+caractéristiques entre l'encodeur et le décodeur
+grâce à des connexions de saut imbriquées
+\cite{zhou2018unetplusplus,zhou2020unetplusplus}.
+
+Contrairement aux connexions directes utilisées
+dans U-Net classique, U-Net++ introduit des chemins
+de connexion plus élaborés entre les différentes
+échelles de représentation.
+
+\subsection{Connexions imbriquées}
+
+La principale caractéristique de U-Net++ réside
+dans ses connexions denses et imbriquées.
+
+Ces connexions permettent de transformer progressivement
+les caractéristiques transmises entre l'encodeur
+et le décodeur.
+
+L'objectif est de réduire l'écart sémantique entre
+les représentations de ces deux parties du réseau
+et de faciliter leur fusion.
+
+\subsection{Deep supervision}
+
+Certaines configurations de U-Net++ utilisent
+également un mécanisme appelé deep supervision.
+
+Ce mécanisme consiste à ajouter plusieurs sorties
+intermédiaires au réseau afin de superviser
+l'apprentissage à différents niveaux du décodeur.
+
+Il peut ainsi permettre d'exploiter plusieurs
+représentations de caractéristiques pendant
+l'entraînement.
+
+\subsection{Intérêt et limites}
+
+U-Net++ propose une architecture plus élaborée
+que U-Net classique. Ses connexions imbriquées
+peuvent améliorer la fusion des caractéristiques,
+mais elles augmentent également la complexité
+de l'architecture.
+
+Dans le cadre de ce projet, U-Net++ est présenté
+à titre théorique afin de situer les évolutions
+des architectures de segmentation.
+
+Il ne fait pas partie des modèles implémentés
+et évalués expérimentalement.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {unetplusplus_brats.png}
+    \caption{Représentation conceptuelle de l'architecture
+    U-Net++ et de ses connexions imbriquées.}
+    \label{fig:unetplusplus}
+    {\footnotesize Source : illustration réalisée avec Gemini pour ce rapport.}
+\end{figure}
+
+\section{Comparaison théorique des architectures}
+
+Les architectures présentées précédemment reposent
+sur des principes communs de réseaux convolutifs,
+mais se distinguent par leur organisation et leur
+niveau de complexité.
+
+Le tableau suivant résume leurs principales
+caractéristiques.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison théorique des architectures
+de segmentation étudiées.}
+\label{tab:comparaison_architectures}
+\small
+\begin{tabular}{|p{2.5cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Architecture} &
+\textbf{Type de données} &
+\textbf{Caractéristique principale} &
+\textbf{Utilisation dans le projet} \\
+\hline
+
+CNN simple &
+Images 2D &
+Architecture convolutive compacte &
+Implémenté et évalué \\
+\hline
+
+U-Net 2D &
+Images 2D &
+Encodeur-décodeur avec connexions de saut &
+Implémenté et évalué \\
+\hline
+
+U-Net 3D &
+Volumes 3D &
+Convolutions et opérations volumétriques &
+Présentation théorique \\
+\hline
+
+U-Net++ &
+Images 2D ou adaptations &
+Connexions imbriquées et denses &
+Présentation théorique \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Choix de U-Net 2D plutôt que U-Net 3D}
+
+Le choix d'une architecture 2D dans ce projet
+est principalement lié aux contraintes de calcul
+et à l'organisation des données préparées.
+
+Les données sont organisées sous forme de coupes
+axiales de dimensions $240 \times 240$, avec
+quatre modalités en entrée.
+
+L'utilisation d'une architecture 2D permet
+de traiter chaque coupe indépendamment tout en
+conservant les informations spatiales nécessaires
+à la segmentation.
+
+À l'inverse, une architecture 3D traiterait
+simultanément plusieurs coupes et nécessiterait
+une organisation volumétrique des entrées ainsi
+qu'une mémoire GPU plus importante.
+
+Le choix de U-Net 2D constitue donc un compromis
+entre la précision attendue, la complexité du
+modèle et les ressources matérielles disponibles.
+
+\subsection{Choix des modèles expérimentaux}
+
+Deux architectures sont retenues pour la partie
+expérimentale :
+
+\begin{itemize}
+    \item \textbf{CNN simple :} utilisé comme modèle
+    de référence afin d'étudier les performances
+    d'une architecture convolutive compacte.
+    \item \textbf{U-Net 2D :} utilisé comme architecture
+    de segmentation plus élaborée, grâce à son
+    encodeur, son décodeur et ses connexions de saut.
+\end{itemize}
+
+Les deux modèles seront entraînés et évalués
+sur les mêmes ensembles de données afin de
+permettre une comparaison cohérente.
+
+U-Net 3D et U-Net++ ne seront pas entraînés
+dans le cadre de ce travail.
+
+\section{Fonctions de perte et apprentissage}
+
+\subsection{Fonction de perte}
+
+Une fonction de perte permet de mesurer l'écart
+entre les prédictions du réseau et les annotations
+de référence.
+
+Pendant l'entraînement, le modèle cherche à
+minimiser cette valeur en ajustant ses paramètres.
+
+Dans une tâche de segmentation multi-classes,
+plusieurs fonctions de perte peuvent être utilisées.
+
+\subsection{Entropie croisée (Cross-Entropy)}
+
+L'entropie croisée est une fonction de perte
+couramment utilisée pour les problèmes de
+classification multi-classes.
+
+Elle pénalise les prédictions qui attribuent
+une faible probabilité à la classe réellement
+présente dans les annotations.
+
+Pour une segmentation, elle peut être calculée
+pixel par pixel puis agrégée sur l'ensemble
+des pixels de l'image.
+
+\subsection{Coefficient de Dice et Dice Loss}
+
+Le coefficient de Dice permet de mesurer
+le recouvrement entre une segmentation prédite
+et une segmentation de référence.
+
+Il est défini par :
+
+\[
+Dice(A,B)=
+\frac{2|A\cap B|}
+{|A|+|B|}
+\]
+
+où $A$ représente la segmentation prédite et
+$B$ la segmentation de référence.
+
+Sa valeur est comprise entre 0 et 1.
+Une valeur proche de 1 indique un meilleur
+recouvrement entre les deux segmentations.
+
+La Dice Loss peut être définie par :
+
+\[
+\mathcal{L}_{Dice}=1-Dice
+\]
+
+Elle permet ainsi de transformer le coefficient
+de Dice en une fonction à minimiser pendant
+l'entraînement.
+
+\subsection{Combinaison des fonctions de perte}
+
+Pour la segmentation médicale, l'entropie croisée
+et la Dice Loss peuvent être combinées afin
+de prendre en compte à la fois la classification
+des pixels et le recouvrement des régions.
+
+Une formulation possible est :
+
+\[
+\mathcal{L}_{totale}
+=
+\lambda \mathcal{L}_{CE}
++
+(1-\lambda)\mathcal{L}_{Dice}
+\]
+
+où $\lambda$ représente le poids attribué
+à chaque composante.
+
+La fonction de perte réellement utilisée
+dans les expérimentations sera précisée
+dans le chapitre consacré à l'implémentation
+et à l'entraînement des modèles.
+
+\section{Métriques d'évaluation}
+
+L'évaluation des modèles de segmentation nécessite
+des métriques permettant de mesurer la qualité
+des régions prédites.
+
+Dans ce projet, les performances seront étudiées
+à l'aide du coefficient de Dice et de la distance
+de Hausdorff au 95e percentile (HD95).
+L'IoU pourra également être utilisée comme
+métrique complémentaire.
+
+\subsection{Coefficient de Dice}
+
+Le coefficient de Dice mesure le recouvrement
+entre la segmentation prédite et la segmentation
+de référence.
+
+Il est particulièrement utilisé dans l'évaluation
+des segmentations médicales, notamment lorsque
+les régions d'intérêt occupent une partie limitée
+de l'image.
+
+Une valeur élevée indique une meilleure
+correspondance entre les deux segmentations.
+
+\subsection{Intersection over Union (IoU)}
+
+L'Intersection over Union, également appelée
+Jaccard Index, mesure le rapport entre
+l'intersection et l'union des deux régions.
+
+Sa formule est :
+
+\[
+IoU(A,B)=
+\frac{|A\cap B|}
+{|A\cup B|}
+\]
+
+Comme pour le coefficient de Dice, une valeur
+proche de 1 indique une meilleure segmentation.
+
+\subsection{Distance de Hausdorff au 95e percentile}
+
+La distance de Hausdorff permet d'évaluer
+l'écart entre les contours de deux ensembles.
+
+Dans le contexte de la segmentation médicale,
+elle permet de mesurer les différences spatiales
+entre les frontières de la région prédite et
+celles de la région de référence.
+
+La HD95 correspond au 95e percentile des
+distances considérées. Elle est utilisée
+pour limiter l'influence des écarts extrêmes
+isolés.
+
+Une valeur faible indique généralement
+une meilleure correspondance entre les contours.
+
+Pour une évaluation volumétrique cohérente,
+la HD95 doit être calculée sur les volumes
+reconstruits à partir des coupes prédites,
+en tenant compte de l'espacement physique
+des voxels lorsqu'il est disponible.
+
+\subsection{Régions tumorales évaluées}
+
+Les annotations BraTS permettent également
+de construire trois régions d'intérêt à partir
+des classes segmentées :
+
+\begin{itemize}
+    \item \textbf{Whole Tumor (WT) :} regroupe
+    les classes 1, 2 et 3.
+    \item \textbf{Tumor Core (TC) :} regroupe
+    les classes 1 et 3.
+    \item \textbf{Enhancing Tumor (ET) :} correspond
+    à la classe 3.
+\end{itemize}
+
+Ces régions permettent d'étudier les performances
+des modèles à différents niveaux de la structure
+tumorale.
+
+\section{État de l'art et positionnement du projet}
+
+Les réseaux de neurones convolutifs ont largement
+contribué au développement de la segmentation
+automatique des images biomédicales.
+
+Les travaux de Long et ses collaborateurs ont
+notamment introduit les réseaux entièrement
+convolutifs pour la segmentation sémantique
+des images \cite{long2015}.
+
+En 2015, Ronneberger et ses collaborateurs ont
+proposé U-Net, une architecture devenue une
+référence dans le domaine de la segmentation
+biomédicale grâce à son organisation en encodeur
+et décodeur et à ses connexions de saut
+\cite{ronneberger2015}.
+
+Par la suite, l'architecture 3D U-Net a étendu
+ce principe à la segmentation volumétrique,
+en remplaçant les opérations 2D par des opérations
+3D \cite{cicek2016}.
+
+U-Net++ a ensuite proposé une organisation
+plus élaborée des connexions entre encodeur
+et décodeur à travers des chemins imbriqués
+\cite{zhou2018unetplusplus,zhou2020unetplusplus}.
+
+Dans le cadre de ce projet, ces travaux
+constituent les principales références
+théoriques pour comprendre l'évolution des
+architectures de segmentation.
+
+Le travail expérimental se concentre toutefois
+sur deux modèles : un CNN simple et U-Net 2D.
+L'objectif est de comparer leurs résultats
+sur le dataset BraTS 2019 en conservant
+un protocole d'entraînement et d'évaluation
+commun.
+
+\section{Conclusion}
+
+Ce chapitre a présenté les principaux fondements
+théoriques du Deep Learning appliqué à la
+segmentation d'images médicales.
+
+Les réseaux convolutifs permettent d'extraire
+automatiquement des caractéristiques à partir
+des images, tandis que les architectures
+encodeur-décodeur telles que U-Net facilitent
+la production de segmentations détaillées.
+
+Les architectures U-Net 3D et U-Net++ ont
+également été présentées afin de situer les
+évolutions des méthodes de segmentation
+médicale.
+
+À la suite de cette étude, deux architectures
+ont été retenues pour les expérimentations :
+un CNN simple et U-Net 2D. Leur comparaison
+sera réalisée à partir des données BraTS 2019,
+des mêmes modalités IRM et des mêmes ensembles
+d'entraînement, de validation et de test.
+
+Le chapitre suivant présentera la méthodologie
+adoptée, l'environnement de développement,
+le prétraitement des données et le protocole
+expérimental utilisé pour entraîner et évaluer
+ces deux modèles.
+% ============================================================
+
+\chapter{Méthodologie}
+\label{chap:methodologie}
+
+\section{Introduction}
+
+Ce chapitre présente la méthodologie adoptée pour préparer les données et mettre en place les expérimentations de segmentation des tumeurs cérébrales à partir du jeu de données BraTS~2019. Il décrit les différentes étapes réalisées depuis la vérification des fichiers jusqu'à la préparation des ensembles destinés à l'entraînement, à la validation et au test des modèles.
+
+La démarche expérimentale repose sur deux approches complémentaires. La première utilise des algorithmes classiques de Machine Learning, notamment l'arbre de décision et la forêt aléatoire, pour effectuer une classification pixel par pixel à partir des intensités des différentes modalités IRM. La seconde repose sur une architecture de Deep Learning de type U-Net 2D, destinée à apprendre directement la segmentation des régions tumorales à partir des coupes IRM.
+
+Avant de procéder à l'entraînement des modèles, plusieurs opérations sont nécessaires : la vérification de l'intégrité des données, la normalisation des volumes, le réencodage des étiquettes de segmentation, l'extraction des coupes 2D, la séparation des patients en différents ensembles et la définition du protocole d'évaluation.
+
+L'objectif de ce chapitre est donc de présenter ces opérations de manière structurée et de préciser les choix techniques retenus pour garantir la cohérence et la reproductibilité des expérimentations.
+
+% ------------------------------------------------------------
+\section{Environnement et outils}
+\label{sec:environnement_outils}
+% ------------------------------------------------------------
+
+\subsection{Environnement matériel et logiciel}
+
+La réalisation du projet repose sur un environnement Python permettant de manipuler les volumes IRM au format NIfTI, de réaliser les opérations de prétraitement, de construire les modèles de Machine Learning et de Deep Learning et de produire les visualisations nécessaires à l'analyse des résultats.
+
+Les expérimentations ont été développées dans des notebooks Jupyter, ce qui permet de séparer les différentes étapes du travail et de vérifier progressivement les résultats obtenus.
+
+L'environnement logiciel utilisé lors de l'exécution des notebooks est présenté dans le tableau~\ref{tab:environnement_logiciel}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Environnement logiciel utilisé pour le projet}
+    \label{tab:environnement_logiciel}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Composant} & \textbf{Version ou configuration} \\
+        \hline
+        Système d'exploitation & Windows 11 \\
+        \hline
+        Python & 3.13.5 \\
+        \hline
+        NumPy & 2.1.3 \\
+        \hline
+        Pandas & 2.2.3 \\
+        \hline
+        Scikit-learn & 1.6.1 \\
+        \hline
+        PyTorch & 2.15.0+cpu \\
+        \hline
+        Matplotlib & 3.10.0 \\
+        \hline
+        NiBabel & 5.5.0 \\
+        \hline
+        SciPy & 1.15.3 \\
+        \hline
+        Accélération GPU & Non disponible \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Les principales bibliothèques utilisées ont les rôles suivants :
+
+\begin{itemize}
+    \item \textbf{NumPy :} manipulation des tableaux multidimensionnels représentant les volumes IRM et les masques de segmentation.
+    
+    \item \textbf{Pandas :} organisation des informations relatives aux patients, gestion des métadonnées et création des fichiers de répartition des données.
+    
+    \item \textbf{NiBabel :} lecture des fichiers médicaux au format NIfTI.
+    
+    \item \textbf{SciPy :} réalisation de transformations géométriques et d'opérations numériques nécessaires au prétraitement et à l'augmentation des données.
+    
+    \item \textbf{Matplotlib :} visualisation des modalités IRM, des masques, des distributions et des résultats des opérations effectuées.
+    
+    \item \textbf{Scikit-learn :} implémentation des algorithmes classiques de Machine Learning, notamment l'arbre de décision et la forêt aléatoire.
+    
+    \item \textbf{PyTorch :} construction et entraînement du réseau de neurones convolutif U-Net 2D.
+\end{itemize}
+
+Les tests d'environnement ont confirmé que les bibliothèques nécessaires sont accessibles. Toutefois, aucun GPU n'a été détecté lors de l'exécution du notebook. Les expérimentations de Deep Learning devront donc tenir compte de cette contrainte, puisque l'entraînement sur processeur peut nécessiter un temps de calcul plus important.
+
+\subsection{Organisation des notebooks}
+
+Afin de faciliter le suivi des opérations et la reproductibilité du travail, le développement a été organisé en plusieurs notebooks indépendants, résumés dans le tableau~\ref{tab:organisation_notebooks}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Organisation des notebooks du projet}
+    \label{tab:organisation_notebooks}
+    \begin{tabular}{|c|p{4.2cm}|p{7cm}|}
+        \hline
+        \textbf{Notebook} & \textbf{Nom} & \textbf{Objectif principal} \\
+        \hline
+        01 & Vérification des données & Contrôle de la structure du jeu de données, des fichiers disponibles et des dimensions des volumes. \\
+        \hline
+        02 & Prétraitement & Normalisation des modalités, réencodage des masques, extraction des coupes 2D et sauvegarde des données préparées. \\
+        \hline
+        03 & Découpage et augmentation & Répartition des patients en ensembles d'entraînement, de validation et de test, puis vérification des transformations d'augmentation. \\
+        \hline
+        04 & Protocole et évaluation & Définition des expériences, vérification des métriques et préparation du protocole d'évaluation. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Cette organisation permet de distinguer les étapes de préparation des données des futures étapes d'entraînement et d'évaluation des modèles.
+
+% ------------------------------------------------------------
+\section{Nettoyage et vérification des données}
+\label{sec:verification_donnees}
+% ------------------------------------------------------------
+
+\subsection{Structure du jeu de données}
+
+Le jeu de données utilisé dans ce projet est une version du jeu BraTS~2019 mise à disposition sur Kaggle sous le nom \textit{Brain Tumor Segmentation BraTS 2019}. Il contient les données d'entraînement annotées de la campagne BraTS~2019.
+
+Le jeu de données exploité comprend 335 patients, répartis en deux groupes :
+
+\begin{itemize}
+    \item 259 patients appartenant au groupe HGG (\textit{High-Grade Glioma}) ;
+    \item 76 patients appartenant au groupe LGG (\textit{Low-Grade Glioma}).
+\end{itemize}
+
+Chaque patient dispose de quatre volumes d'imagerie par résonance magnétique et d'un masque de segmentation associé. Les quatre modalités sont :
+
+\begin{itemize}
+    \item T1 ;
+    \item T1ce ;
+    \item T2 ;
+    \item FLAIR.
+\end{itemize}
+
+Les données sont fournies au format NIfTI, un format couramment utilisé pour représenter des images médicales tridimensionnelles.
+
+\subsection{Vérification des fichiers}
+
+La première étape du traitement a consisté à vérifier la présence des cinq fichiers attendus pour chaque patient : les quatre modalités IRM et le masque de segmentation.
+
+Cette vérification est importante, car l'absence d'une modalité ou du masque associé pourrait empêcher le traitement du patient ou introduire une incohérence dans les données utilisées.
+
+Le contrôle réalisé sur l'ensemble du jeu de données a donné les résultats présentés dans le tableau~\ref{tab:verification_fichiers}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats de la vérification des fichiers}
+    \label{tab:verification_fichiers}
+    \begin{tabular}{|l|r|}
+        \hline
+        \textbf{Élément vérifié} & \textbf{Résultat} \\
+        \hline
+        Nombre total de patients & 335 \\
+        \hline
+        Fichiers attendus par patient & 5 \\
+        \hline
+        Nombre de fichiers manquants & 0 \\
+        \hline
+        Patients présentant des fichiers manquants & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Aucun fichier manquant n'a été détecté. Les 335 patients disposent donc des quatre modalités IRM et de leur masque de segmentation.
+
+\subsection{Vérification des dimensions des volumes}
+
+Après le contrôle des fichiers, les dimensions des volumes ont été vérifiées à l'aide de la bibliothèque NiBabel.
+
+Les volumes étudiés présentent une dimension de :
+
+\[
+240 \times 240 \times 155
+\]
+
+Chaque volume contient ainsi 155 coupes axiales de dimensions 240 par 240 pixels.
+
+Les données sont associées à un espacement voxel de \(1 \times 1 \times 1\ \text{mm}^3\), conformément aux caractéristiques du jeu de données BraTS~2019 utilisé.
+
+Le contrôle effectué sur les volumes a confirmé que les dimensions attendues sont respectées pour l'ensemble des patients (tableau~\ref{tab:verification_dimensions}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats de la vérification des dimensions}
+    \label{tab:verification_dimensions}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Élément} & \textbf{Résultat} \\
+        \hline
+        Dimensions des volumes & \(240 \times 240 \times 155\) \\
+        \hline
+        Nombre de patients vérifiés & 335 \\
+        \hline
+        Dimensions non conformes détectées & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Ces contrôles permettent de confirmer que les données présentent une structure cohérente avant leur utilisation dans les étapes de prétraitement.
+
+% ------------------------------------------------------------
+\section{Prétraitement}                         % CRUCIAL
+\label{sec:pretraitement}
+% ------------------------------------------------------------
+
+Le prétraitement constitue une étape essentielle du projet. Les volumes IRM présentent des intensités différentes selon les modalités et les patients. Les masques de segmentation utilisent également des valeurs numériques spécifiques qui doivent être adaptées à la représentation choisie pour l'apprentissage.
+
+Dans ce projet, le prétraitement comprend la normalisation des modalités, le réencodage des étiquettes de segmentation, la suppression des coupes axiales entièrement vides et la préparation des données sous une représentation compatible avec les approches 2D. La figure~\ref{fig:pipeline_pretraitement} résume les principales étapes de ce pipeline.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{pipeline_pretraitement.png}
+    \caption{Étapes du prétraitement des volumes IRM.}
+    \label{fig:pipeline_pretraitement}
+\end{figure}
+
+\subsection{Normalisation des modalités IRM}
+
+Les intensités des images IRM ne sont pas directement comparables entre les patients et les modalités. Une normalisation est donc appliquée afin de rendre les valeurs plus homogènes et de faciliter l'apprentissage des futurs modèles.
+
+La méthode retenue est la normalisation Z-score. Elle consiste à soustraire la moyenne des intensités et à diviser le résultat par leur écart-type.
+
+Pour une modalité donnée, la transformation est définie par :
+
+\[
+I_{\text{norm}}(x,y,z)
+=
+\frac{I(x,y,z)-\mu}{\sigma}
+\]
+
+où :
+
+\begin{itemize}
+    \item \(I(x,y,z)\) représente l'intensité initiale du voxel ;
+    \item \(\mu\) représente la moyenne des intensités ;
+    \item \(\sigma\) représente l'écart-type des intensités ;
+    \item \(I_{\text{norm}}(x,y,z)\) représente l'intensité normalisée.
+\end{itemize}
+
+Dans l'implémentation réalisée, la moyenne et l'écart-type sont calculés séparément pour chaque patient et pour chaque modalité, en considérant uniquement les voxels non nuls.
+
+Les voxels correspondant au fond de l'image, dont l'intensité est nulle, sont conservés à zéro afin d'éviter de modifier artificiellement les régions situées en dehors du cerveau.
+
+Cette opération est répétée indépendamment sur les quatre modalités : T1, T1ce, T2 et FLAIR.
+
+La normalisation est effectuée au niveau de chaque volume avant son utilisation dans les expérimentations. La figure~\ref{fig:normalisation_zscore} illustre la distribution des intensités après cette normalisation Z-score.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{normalisation_zscore.png}
+    \caption{Distribution des intensités avant et après normalisation Z-score.}
+    \label{fig:normalisation_zscore}
+\end{figure}
+
+\subsection{Réencodage des labels de segmentation}
+
+Les masques de segmentation BraTS~2019 utilisent quatre valeurs distinctes :
+
+\begin{itemize}
+    \item \(0\) : arrière-plan ;
+    \item \(1\) : NCR/NET, correspondant à la région nécrotique et à la partie non rehaussée de la tumeur ;
+    \item \(2\) : ED, correspondant à l'œdème péritumoral ;
+    \item \(4\) : ET, correspondant à la tumeur rehaussée.
+\end{itemize}
+
+Pour faciliter l'utilisation des masques dans les algorithmes de classification et dans le réseau U-Net, les étiquettes ont été réencodées sous la forme de quatre classes consécutives.
+
+La correspondance utilisée est présentée dans le tableau~\ref{tab:remap_labels}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Correspondance des labels avant et après réencodage}
+    \label{tab:remap_labels}
+    \begin{tabular}{|c|c|p{7cm}|}
+        \hline
+        \textbf{Label original} & \textbf{Label réencodé} & \textbf{Signification} \\
+        \hline
+        0 & 0 & Arrière-plan \\
+        \hline
+        1 & 1 & NCR/NET : région nécrotique et non rehaussée \\
+        \hline
+        2 & 2 & ED : œdème péritumoral \\
+        \hline
+        4 & 3 & ET : tumeur rehaussée \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Le réencodage peut être représenté par la fonction suivante :
+
+\[
+f(y)=
+\begin{cases}
+0 & \text{si } y=0,\\
+1 & \text{si } y=1,\\
+2 & \text{si } y=2,\\
+3 & \text{si } y=4.
+\end{cases}
+\]
+
+Cette transformation ne modifie pas la signification des régions tumorales. Elle permet simplement d'obtenir une représentation numérique continue allant de 0 à 3.
+
+À l'issue de cette opération, les labels présents dans les masques prétraités sont :
+
+\[
+\{0,1,2,3\}
+\]
+
+\subsection{Recadrage des volumes et suppression des coupes vides}
+
+Les volumes initiaux contiennent 155 coupes axiales. Certaines coupes situées aux extrémités du volume peuvent ne contenir aucune information cérébrale utile.
+
+Afin de limiter le stockage de données inutiles, une recherche de l'intervalle axial pertinent est effectuée à partir des quatre modalités IRM.
+
+Les coupes entièrement vides sont identifiées en examinant les valeurs des modalités. L'intervalle conservé correspond à la zone contenant des informations non nulles. Une marge d'une coupe est conservée lorsque cela est possible afin de ne pas supprimer brutalement les coupes situées à proximité de la zone utile.
+
+Le recadrage est uniquement effectué suivant l'axe axial \(Z\). Les dimensions spatiales \(H\) et \(W\) restent inchangées.
+
+Ainsi, les dimensions initiales :
+
+\[
+(240,240,155)
+\]
+
+deviennent, après extraction de l'intervalle utile :
+
+\[
+(240,240,N)
+\]
+
+où \(N\) représente le nombre de coupes conservées pour le patient considéré.
+
+Il est important de préciser que cette opération ne correspond pas à un recadrage spatial du cerveau dans le plan axial : aucune réduction arbitraire des dimensions 240 par 240 n'est effectuée.
+
+\subsection{Extraction des coupes 2D}
+
+Dans le cadre de ce projet, l'approche retenue pour la segmentation par Deep Learning est une approche 2D. Les volumes tridimensionnels sont donc décomposés en coupes axiales individuelles.
+
+Pour chaque patient, les quatre modalités IRM sont regroupées dans une seule représentation multicanale.
+
+Une coupe est ainsi représentée par un tenseur de dimensions :
+
+\[
+240 \times 240 \times 4
+\]
+
+Les quatre canaux correspondent respectivement aux modalités T1, T1ce, T2 et FLAIR.
+
+Le masque de segmentation associé est conservé séparément et présente les dimensions :
+
+\[
+240 \times 240
+\]
+
+Cette séparation est fondamentale : les quatre modalités IRM constituent les données d'entrée du modèle, tandis que le masque représente la vérité terrain utilisée comme cible pendant l'apprentissage et pour l'évaluation.
+
+Le masque n'est donc pas considéré comme une cinquième modalité d'entrée.
+
+La représentation d'un patient après cette opération peut être exprimée par :
+
+\[
+X \in \mathbb{R}^{N \times 240 \times 240 \times 4}
+\]
+
+\[
+Y \in \mathbb{N}^{N \times 240 \times 240}
+\]
+
+où :
+
+\begin{itemize}
+    \item \(N\) est le nombre de coupes conservées ;
+    \item \(X\) représente les images IRM multicanales ;
+    \item \(Y\) représente les masques de segmentation correspondants.
+\end{itemize}
+
+Cette représentation est adaptée à l'approche U-Net 2D qui sera utilisée dans la partie expérimentale.
+
+\subsection{Sauvegarde des données prétraitées}
+
+Après les opérations précédentes, les données de chaque patient sont sauvegardées dans un fichier compressé au format NPZ.
+
+Chaque fichier contient deux tableaux principaux :
+
+\begin{itemize}
+    \item \texttt{images} : les quatre modalités IRM normalisées et regroupées ;
+    \item \texttt{masks} : les masques de segmentation dont les labels ont été réencodés.
+\end{itemize}
+
+Afin de réduire l'espace de stockage, les images sont sauvegardées au format \texttt{float16}, tandis que les masques sont enregistrés au format \texttt{uint8}.
+
+Les informations relatives au traitement de chaque patient sont également enregistrées dans un fichier de métadonnées CSV. Celui-ci permet notamment de retrouver le groupe du patient, l'intervalle axial conservé et le nombre de coupes obtenues.
+
+Le prétraitement a été exécuté sur l'ensemble des 335 patients. Les résultats globaux sont présentés dans le tableau~\ref{tab:resultats_pretraitement}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats globaux du prétraitement}
+    \label{tab:resultats_pretraitement}
+    \begin{tabular}{|l|r|}
+        \hline
+        \textbf{Indicateur} & \textbf{Résultat} \\
+        \hline
+        Nombre de patients traités & 335 \\
+        \hline
+        Nombre total de coupes conservées & 46\,809 \\
+        \hline
+        Nombre minimum de coupes par patient & 119 \\
+        \hline
+        Nombre maximum de coupes par patient & 150 \\
+        \hline
+        Nombre moyen de coupes par patient & 139,73 \\
+        \hline
+        Labels présents après réencodage & 0, 1, 2, 3 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+La moyenne du nombre de coupes conservées par patient est calculée par :
+
+\[
+N_{\text{moyen}}=
+\frac{46\,809}{335}
+\approx 139,73
+\]
+
+À titre d'exemple, un patient traité présente une représentation de dimensions :
+
+\[
+X : (135,240,240,4)
+\]
+
+\[
+Y : (135,240,240)
+\]
+
+Les images sont de type \texttt{float16} et les masques de type \texttt{uint8}.
+
+Les dimensions du tableau précédent correspondent à un exemple de patient et ne constituent pas une dimension fixe imposée à tous les patients. La figure~\ref{fig:exemple_pretraitement} présente un exemple de coupe IRM et de son masque après prétraitement.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{exemple_pretraitement.png}
+    \caption{Exemple de coupe IRM et de son masque après prétraitement.}
+    \label{fig:exemple_pretraitement}
+\end{figure}
+
+% ------------------------------------------------------------
+\section{Découpage des données et augmentation} % CRUCIAL
+\label{sec:decoupage_augmentation}
+% ------------------------------------------------------------
+
+\subsection{Découpage par patient et stratification}
+
+Après le prétraitement, les données doivent être réparties en trois ensembles distincts :
+
+\begin{itemize}
+    \item \textbf{Ensemble d'entraînement :} utilisé pour apprendre les paramètres des modèles ;
+    \item \textbf{Ensemble de validation :} utilisé pour suivre les performances pendant le développement et aider à ajuster les paramètres des modèles ;
+    \item \textbf{Ensemble de test :} utilisé pour évaluer les performances finales sur des patients qui n'ont pas participé à l'apprentissage.
+\end{itemize}
+
+Le découpage est réalisé au niveau des patients et non au niveau des coupes 2D. Ce choix est particulièrement important dans le contexte de l'imagerie médicale.
+
+En effet, les coupes provenant d'un même patient présentent des caractéristiques communes. Si certaines coupes d'un patient étaient utilisées pour l'entraînement et d'autres pour le test, le modèle pourrait être évalué sur des données très proches de celles qu'il a déjà rencontrées.
+
+Une telle situation pourrait entraîner une fuite de données (\textit{data leakage}) et donner une estimation artificiellement élevée des performances.
+
+Pour éviter ce problème, chaque patient est affecté à un seul ensemble.
+
+La répartition retenue est la suivante :
+
+\begin{itemize}
+    \item 70\,\% des patients pour l'entraînement ;
+    \item 15\,\% pour la validation ;
+    \item 15\,\% pour le test.
+\end{itemize}
+
+La stratification est effectuée selon le groupe du patient, HGG ou LGG, afin de conserver une répartition comparable de ces deux catégories dans les différents ensembles.
+
+La graine aléatoire utilisée est fixée à 42 afin de garantir la reproductibilité du découpage.
+
+\subsection{Résultats du découpage}
+
+L'exécution du notebook de découpage a produit la répartition présentée dans le tableau~\ref{tab:repartition_patients}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Répartition des patients entre les ensembles}
+    \label{tab:repartition_patients}
+    \begin{tabular}{|l|r|r|}
+        \hline
+        \textbf{Ensemble} & \textbf{Nombre de patients} & \textbf{Pourcentage} \\
+        \hline
+        Entraînement & 234 & 69,85\,\% \\
+        \hline
+        Validation & 50 & 14,93\,\% \\
+        \hline
+        Test & 51 & 15,22\,\% \\
+        \hline
+        \textbf{Total} & \textbf{335} & \textbf{100\,\%} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+La répartition détaillée selon les groupes HGG et LGG est présentée dans le tableau~\ref{tab:repartition_hgg_lgg}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Répartition des groupes HGG et LGG}
+    \label{tab:repartition_hgg_lgg}
+    \begin{tabular}{|l|r|r|r|r|}
+        \hline
+        \textbf{Groupe} & \textbf{Entraînement} & \textbf{Validation} & \textbf{Test} & \textbf{Total} \\
+        \hline
+        HGG & 181 & 39 & 39 & 259 \\
+        \hline
+        LGG & 53 & 11 & 12 & 76 \\
+        \hline
+        \textbf{Total} & \textbf{234} & \textbf{50} & \textbf{51} & \textbf{335} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Les pourcentages obtenus sont proches de la répartition initialement souhaitée. Les différences observées sont liées au nombre entier de patients qui doivent être affectés à chaque ensemble. La figure~\ref{fig:repartition_patients} illustre cette répartition entre les trois ensembles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{repartition_patients.png}
+    \caption{Répartition des patients entre les ensembles d'entraînement, de validation et de test.}
+    \label{fig:repartition_patients}
+\end{figure}
+
+\subsection{Vérification de l'absence de chevauchement}
+
+Une vérification supplémentaire a été réalisée afin de s'assurer qu'aucun patient n'apparaît simultanément dans plusieurs ensembles.
+
+Les intersections entre les ensembles ont été calculées à partir des identifiants des patients. Les résultats obtenus sont présentés dans le tableau~\ref{tab:verification_chevauchements}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Vérification des chevauchements entre les ensembles}
+    \label{tab:verification_chevauchements}
+    \begin{tabular}{|l|r|}
+        \hline
+        \textbf{Intersection vérifiée} & \textbf{Nombre de patients communs} \\
+        \hline
+        Entraînement / Validation & 0 \\
+        \hline
+        Entraînement / Test & 0 \\
+        \hline
+        Validation / Test & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Les trois intersections sont vides. Chaque patient appartient donc à un seul ensemble, ce qui permet de limiter le risque de fuite de données entre l'entraînement, la validation et le test.
+
+Les listes d'identifiants des patients sont sauvegardées sous forme de fichiers CSV afin de conserver la trace du découpage et de pouvoir réutiliser exactement la même répartition lors des expérimentations.
+
+\subsection{Augmentation des données}
+
+L'augmentation des données (\textit{data augmentation}) consiste à appliquer des transformations contrôlées aux images d'entraînement afin de produire des exemples supplémentaires présentant des variations géométriques ou d'intensité.
+
+Cette technique permet d'exposer le modèle à des représentations légèrement différentes des mêmes structures anatomiques et peut contribuer à limiter le surapprentissage.
+
+Dans ce projet, plusieurs transformations ont été définies :
+
+\begin{itemize}
+    \item \textbf{Retournement horizontal :} inversion de l'image selon l'axe horizontal ;
+    
+    \item \textbf{Rotation :} application d'une rotation aléatoire limitée à un angle compris entre \(-10^\circ\) et \(+10^\circ\) ;
+    
+    \item \textbf{Variation d'intensité :} multiplication des intensités de chaque modalité par un facteur compris entre 0,95 et 1,05.
+\end{itemize}
+
+Une attention particulière est accordée à la transformation des masques. Contrairement aux images IRM, les masques contiennent des classes discrètes. Une interpolation linéaire pourrait créer des valeurs intermédiaires qui ne correspondent à aucune classe tumorale.
+
+Par conséquent, l'interpolation d'ordre 1 est utilisée pour les images, tandis que l'interpolation au plus proche voisin, d'ordre 0, est utilisée pour les masques.
+
+Les transformations géométriques sont appliquées simultanément à l'image et à son masque associé afin de préserver leur correspondance spatiale.
+
+L'augmentation est destinée exclusivement aux données d'entraînement. Les ensembles de validation et de test doivent conserver leurs données originales afin de permettre une évaluation sur des images non augmentées.
+
+\subsection{Vérification de l'augmentation}
+
+Une vérification a été réalisée sur un échantillon afin de contrôler les dimensions des données après transformation et de vérifier que les labels du masque restent valides.
+
+Les résultats obtenus sont présentés dans le tableau~\ref{tab:verification_augmentation}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Vérification des transformations d'augmentation}
+    \label{tab:verification_augmentation}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Élément vérifié} & \textbf{Résultat} \\
+        \hline
+        Dimensions de l'image originale & \(240 \times 240 \times 4\) \\
+        \hline
+        Dimensions de l'image augmentée & \(240 \times 240 \times 4\) \\
+        \hline
+        Labels du masque après augmentation & \(\{0,1,2,3\}\) \\
+        \hline
+        Correspondance image-masque & Conservée \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Cette vérification confirme que les transformations conservent les dimensions attendues et ne génèrent pas de nouvelles classes dans les masques.
+
+Il convient toutefois de préciser que cette étape correspond à une vérification sur un échantillon. L'application effective de l'augmentation pendant l'entraînement sera réalisée au moment du chargement des données destinées au modèle, et uniquement pour les patients de l'ensemble d'entraînement. La figure~\ref{fig:comparaison_augmentation} présente une comparaison entre une coupe originale et sa version augmentée.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{comparaison_augmentation.png}
+    \caption{Comparaison entre une coupe originale et sa version augmentée.}
+    \label{fig:comparaison_augmentation}
+\end{figure}
+
+% ------------------------------------------------------------
+\section{Protocole d'expérimentation et d'évaluation}
+\label{sec:protocole_evaluation}
+% ------------------------------------------------------------
+
+\subsection{Approches expérimentales retenues}
+
+L'objectif expérimental est de comparer deux familles d'approches pour la segmentation des tumeurs cérébrales : les méthodes classiques de Machine Learning et une méthode de Deep Learning basée sur un réseau U-Net 2D.
+
+Les deux approches utilisent les quatre modalités IRM comme informations d'entrée, mais leur fonctionnement est différent.
+
+\subsubsection{Approche classique : classification pixel par pixel}
+
+Dans la première approche, chaque pixel est traité comme un exemple de classification.
+
+Pour chaque pixel, les intensités provenant des quatre modalités IRM sont utilisées comme caractéristiques :
+
+\[
+X_{pixel} =
+[T1,T1ce,T2,FLAIR]
+\]
+
+La classe correspondante est celle du masque de segmentation :
+
+\[
+y_{pixel} \in \{0,1,2,3\}
+\]
+
+Le problème est donc formulé comme une classification multiclasse à quatre catégories.
+
+Deux algorithmes sont retenus :
+
+\begin{itemize}
+    \item \textbf{Decision Tree :} un arbre de décision qui apprend des règles de séparation à partir des intensités des quatre modalités ;
+    
+    \item \textbf{Random Forest :} un ensemble d'arbres de décision dont les prédictions sont combinées afin d'obtenir une classification plus robuste.
+\end{itemize}
+
+Ces méthodes constituent une approche de référence permettant d'étudier la capacité des algorithmes classiques à distinguer les différentes régions de segmentation à partir des intensités IRM.
+
+Comme le nombre total de pixels est très important, l'entraînement devra utiliser une stratégie de sélection ou d'échantillonnage des pixels afin de maîtriser la consommation mémoire et le temps de calcul.
+
+Il est également nécessaire de respecter la séparation des patients : les pixels utilisés pour l'entraînement doivent provenir exclusivement des patients de l'ensemble d'entraînement. La validation et le test doivent rester indépendants.
+
+\subsubsection{Approche Deep Learning : U-Net 2D}
+
+La seconde approche repose sur une architecture de réseau de neurones convolutif appelée U-Net.
+
+Contrairement aux méthodes classiques, U-Net prend en entrée une coupe IRM complète comportant quatre canaux :
+
+\[
+X \in \mathbb{R}^{240 \times 240 \times 4}
+\]
+
+Le réseau apprend à produire une carte de segmentation associée à cette coupe :
+
+\[
+\hat{Y} \in \mathbb{R}^{240 \times 240 \times 4}
+\]
+
+La dernière dimension correspond aux quatre classes à prédire : arrière-plan, NCR/NET, œdème et tumeur rehaussée.
+
+Pour chaque pixel, le réseau produit des scores associés aux différentes classes. La classe prédite est obtenue en sélectionnant celle qui possède le score le plus élevé :
+
+\[
+\hat{y}_{i,j}
+=
+\underset{c \in \{0,1,2,3\}}{\operatorname{argmax}}
+\; P(c \mid X)_{i,j}
+\]
+
+où \(P(c \mid X)_{i,j}\) représente le score ou la probabilité prédite pour la classe \(c\) au pixel \((i,j)\).
+
+Le masque de référence est utilisé comme cible pendant l'apprentissage et pour calculer les métriques d'évaluation. Il n'est pas fourni au réseau comme canal d'entrée lors de la prédiction.
+
+Le choix de l'approche 2D permet de travailler sur des coupes individuelles plutôt que sur des volumes tridimensionnels complets. Cette stratégie simplifie la préparation des données et réduit les besoins en mémoire par rapport à une approche 3D.
+
+En contrepartie, le réseau 2D ne dispose pas directement de l'information contextuelle provenant des coupes voisines dans la direction axiale.
+
+\subsection{Classes et régions tumorales évaluées}
+
+L'évaluation de la segmentation ne se limite pas nécessairement à comparer les quatre classes individuellement. Dans le cadre de BraTS, plusieurs régions tumorales peuvent être construites en regroupant certaines classes.
+
+Après le réencodage des labels, les correspondances utilisées sont présentées dans le tableau~\ref{tab:regions_evaluation}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Définition des régions tumorales utilisées pour l'évaluation}
+    \label{tab:regions_evaluation}
+    \begin{tabular}{|l|l|p{7cm}|}
+        \hline
+        \textbf{Région} & \textbf{Labels utilisés} & \textbf{Description} \\
+        \hline
+        WT & 1, 2, 3 & Région tumorale complète (\textit{Whole Tumor}) : NCR/NET, œdème et tumeur rehaussée. \\
+        \hline
+        TC & 1, 3 & Noyau tumoral (\textit{Tumor Core}) : NCR/NET et tumeur rehaussée. \\
+        \hline
+        ET & 3 & Tumeur rehaussée (\textit{Enhancing Tumor}). \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Ces regroupements permettent d'évaluer les performances des modèles sur des régions anatomiques et tumorales présentant un intérêt particulier.
+
+\subsection{Métriques d'évaluation}
+
+Plusieurs métriques sont prévues afin d'évaluer les résultats des modèles de segmentation. Elles permettent de mesurer la qualité du recouvrement entre les masques prédits et les masques de référence, ainsi que la capacité du modèle à identifier les pixels appartenant aux régions tumorales.
+
+\subsubsection{Coefficient Dice}
+
+Le coefficient Dice mesure le degré de recouvrement entre le masque prédit et le masque de référence.
+
+Il est défini par :
+
+\[
+Dice =
+\frac{2|A \cap B|}{|A|+|B|}
+\]
+
+où :
+
+\begin{itemize}
+    \item \(A\) représente l'ensemble des pixels prédits comme appartenant à une région ;
+    \item \(B\) représente l'ensemble des pixels de référence appartenant à cette même région.
+\end{itemize}
+
+La valeur du coefficient est comprise entre 0 et 1. Une valeur proche de 1 indique un fort recouvrement entre la prédiction et la vérité terrain.
+
+\subsubsection{Intersection over Union}
+
+La métrique Intersection over Union (IoU), également appelée indice de Jaccard, mesure la proportion de l'intersection entre deux masques par rapport à leur union.
+
+Elle est définie par :
+
+\[
+IoU =
+\frac{|A \cap B|}{|A \cup B|}
+\]
+
+Une valeur élevée indique une meilleure correspondance entre la segmentation prédite et celle de référence.
+
+\subsubsection{Accuracy}
+
+L'accuracy mesure la proportion totale de pixels correctement classifiés parmi l'ensemble des pixels évalués.
+
+Dans le cadre de la classification multiclasse, elle est définie par :
+
+\[
+Accuracy =
+\frac{\text{Nombre de pixels correctement classifiés}}
+{\text{Nombre total de pixels évalués}}
+\]
+
+Cette métrique fournit une mesure globale de la classification. Toutefois, elle doit être interprétée avec prudence lorsque les classes présentent un déséquilibre important, notamment lorsque les pixels d'arrière-plan sont beaucoup plus nombreux que les pixels tumoraux.
+
+\subsubsection{Sensibilité}
+
+La sensibilité mesure la capacité du modèle à identifier correctement les pixels appartenant à une région tumorale.
+
+Elle est définie par :
+
+\[
+Sensitivity =
+\frac{TP}{TP+FN}
+\]
+
+où :
+
+\begin{itemize}
+    \item \(TP\) représente le nombre de vrais positifs ;
+    \item \(FN\) représente le nombre de faux négatifs.
+\end{itemize}
+
+Une sensibilité élevée signifie que le modèle identifie une grande proportion des pixels tumoraux présents dans le masque de référence.
+
+\subsection{Tests de vérification des métriques}
+
+Avant leur utilisation pour comparer les modèles, les fonctions de calcul des métriques ont été vérifiées à l'aide de masques de test construits artificiellement.
+
+L'objectif de ces tests est de s'assurer que les fonctions retournent des valeurs cohérentes dans plusieurs situations : prédiction parfaite, prédiction partielle et cas de masque vide.
+
+Les résultats obtenus lors de l'exécution du notebook sont présentés dans le tableau~\ref{tab:tests_metriques}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats des tests de vérification des métriques}
+    \label{tab:tests_metriques}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Test effectué} & \textbf{Résultat} \\
+        \hline
+        Dice parfait pour WT & 1,0000 \\
+        \hline
+        Dice parfait pour TC & 1,0000 \\
+        \hline
+        Dice parfait pour ET & 1,0000 \\
+        \hline
+        Accuracy parfaite & 1,0000 \\
+        \hline
+        Dice WT pour une prédiction partielle & 0,9333 \\
+        \hline
+        Dice WT dans le cas vide testé & 0,0000 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Les tests de prédiction parfaite donnent une valeur de 1 pour les métriques concernées, ce qui confirme que les fonctions reconnaissent correctement une correspondance totale entre les masques.
+
+Le test de prédiction partielle retourne un Dice de 0,9333 pour la région WT. Le cas vide testé retourne une valeur de 0,0000 selon l'implémentation utilisée.
+
+Ces résultats permettent de vérifier le fonctionnement des fonctions de calcul avant leur utilisation sur les prédictions réelles.
+
+Il est important de souligner que ces valeurs constituent uniquement des tests logiciels réalisés sur des exemples synthétiques. Elles ne représentent pas les performances d'un modèle entraîné sur BraTS~2019. La figure~\ref{fig:verification_metriques} illustre les masques synthétiques utilisés pour cette vérification.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{verification_metriques.png}
+    \caption{Vérification du fonctionnement des fonctions de calcul des métriques.}
+    \label{fig:verification_metriques}
+\end{figure}
+
+\subsection{Organisation de l'évaluation des modèles}
+
+Les expériences seront réalisées en respectant la séparation des patients définie précédemment.
+
+L'ensemble d'entraînement sera utilisé pour ajuster les paramètres des modèles. L'ensemble de validation servira à suivre leur comportement et à sélectionner les configurations expérimentales. Enfin, l'ensemble de test sera réservé à l'évaluation finale.
+
+Les performances seront étudiées à partir des métriques retenues, notamment Dice, IoU, accuracy et sensibilité.
+
+Pour les régions tumorales, l'évaluation portera sur WT, TC et ET. Les résultats devront être calculés à partir des masques prédits et des masques de référence correspondants.
+
+Afin de ne pas donner un poids excessif aux patients possédant davantage de coupes, l'analyse finale devra également tenir compte des performances obtenues par patient. Les résultats agrégés seront présentés de manière à distinguer les performances individuelles des modèles et leurs performances moyennes sur l'ensemble de test.
+
+Les résultats numériques des modèles seront présentés dans le chapitre suivant, après la réalisation effective des entraînements et des prédictions.
+
+% ------------------------------------------------------------
+\section{Conclusion du chapitre}
+\label{sec:conclusion_chapitre3}
+% ------------------------------------------------------------
+
+Ce chapitre a présenté la méthodologie adoptée pour préparer les données BraTS~2019 et définir le protocole expérimental du projet.
+
+La vérification initiale a confirmé la disponibilité des cinq fichiers attendus pour chacun des 335 patients et la conformité des dimensions des volumes. Le prétraitement a ensuite permis de normaliser les quatre modalités IRM, de réencoder les masques de segmentation, de supprimer les coupes axiales entièrement vides et de préparer les données sous une représentation 2D multicanale.
+
+Au total, 46\,809 coupes ont été conservées, avec une moyenne de 139,73 coupes par patient. Les images prétraitées ont été sauvegardées au format compressé NPZ, avec quatre canaux IRM et un masque de segmentation associé.
+
+Les patients ont ensuite été répartis en trois ensembles indépendants : 234 patients pour l'entraînement, 50 pour la validation et 51 pour le test. La stratification selon les groupes HGG et LGG a permis de conserver une représentation des deux catégories dans chaque ensemble. Les vérifications effectuées ont confirmé l'absence de chevauchement entre les patients.
+
+Enfin, les transformations d'augmentation ont été définies et vérifiées sur un échantillon, tandis que les fonctions de calcul des métriques ont été testées sur des exemples synthétiques.
+
+La méthodologie ainsi définie constitue la base des expérimentations. Le chapitre suivant sera consacré à l'implémentation, à l'entraînement et à l'évaluation des modèles de Machine Learning et de Deep Learning retenus, puis à la comparaison de leurs résultats sur les données de test.
+
+% ================= CHAPITRE 4 =================
+% ============================================================
+% CHAPITRE 4 : EXPERIMENTATION ET EVALUATION DES MODELES
+% DE MACHINE LEARNING CLASSIQUE
+% ============================================================
+
+\chapter{Expérimentation et évaluation des modèles de Machine Learning classique}
+\label{chap:experimentation_ml}
+
+\section{Introduction}
+
+Après avoir présenté les fondements théoriques du Machine Learning,
+du Deep Learning et des principales approches de segmentation
+d'images médicales, ce chapitre est consacré à la mise en pratique
+de deux algorithmes de Machine Learning classique pour la
+segmentation des tumeurs cérébrales à partir des images IRM du
+dataset BraTS 2019.
+
+L'objectif de cette expérimentation est d'étudier la capacité de
+deux modèles de classification, à savoir le \textit{Decision Tree}
+(arbre de décision) et le \textit{Random Forest} (forêt aléatoire),
+à identifier les différentes classes présentes dans les images
+IRM cérébrales.
+
+Contrairement à une approche de segmentation fondée sur un réseau
+de neurones convolutif, les modèles étudiés ici ne réalisent pas
+directement une segmentation spatiale de l'image. Ils effectuent
+une classification individuelle des pixels à partir des valeurs
+d'intensité fournies par les quatre modalités IRM disponibles :
+T1, T1ce, T2 et FLAIR.
+
+Chaque pixel est ainsi représenté par quatre caractéristiques
+numériques correspondant aux intensités de ces modalités. Le
+modèle apprend ensuite à associer ces caractéristiques à une
+classe de segmentation.
+
+L'expérimentation suit plusieurs étapes :
+\begin{enumerate}
+    \item chargement des données prétraitées et des ensembles de patients ;
+    \item transformation des volumes IRM en données tabulaires ;
+    \item constitution d'un échantillon d'entraînement ;
+    \item entraînement du Decision Tree et du Random Forest ;
+    \item évaluation des modèles sur l'ensemble de validation ;
+    \item visualisation qualitative des segmentations obtenues ;
+    \item évaluation finale sur l'ensemble de test ;
+    \item comparaison et interprétation des résultats.
+\end{enumerate}
+
+Les expériences ont été réalisées à l'aide de Python et de la
+bibliothèque Scikit-learn. Les données prétraitées et les
+découpages des patients réalisés au chapitre précédent ont été
+réutilisés afin de garantir la cohérence du protocole
+expérimental.
+
+\section{Objectif et démarche expérimentale}
+
+\subsection{Objectif de l'expérimentation}
+
+L'objectif principal de cette partie est d'étudier dans quelle
+mesure des algorithmes de classification classiques peuvent être
+utilisés pour distinguer les différentes régions d'une tumeur
+cérébrale à partir des informations fournies par les images IRM.
+
+Deux modèles ont été retenus :
+
+\begin{itemize}
+    \item \textbf{Decision Tree :} un arbre de décision qui apprend
+    des règles de classification à partir des caractéristiques
+    des pixels ;
+
+    \item \textbf{Random Forest :} un ensemble de plusieurs arbres
+    de décision dont les prédictions sont combinées afin
+    d'obtenir une classification finale.
+\end{itemize}
+
+Ces deux modèles ont été choisis afin de comparer une approche
+fondée sur un arbre unique à une approche ensembliste reposant
+sur plusieurs arbres.
+
+Il ne s'agit pas encore de réaliser une segmentation à l'aide
+d'un réseau de neurones. Cette expérimentation constitue une
+première approche de référence permettant d'observer les
+possibilités et les limites du Machine Learning classique sur
+les données BraTS 2019.
+
+\subsection{Environnement expérimental}
+
+L'ensemble des expérimentations a été réalisé dans un
+environnement Python à l'aide de Jupyter Notebook.
+
+Les principales bibliothèques utilisées sont présentées dans
+le tableau suivant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Principales bibliothèques utilisées dans
+    l'expérimentation}
+    \label{tab:environnement_ml}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Bibliothèque} & \textbf{Utilisation} \\
+        \midrule
+        NumPy & Manipulation des tableaux numériques \\
+        Pandas & Chargement et analyse des fichiers CSV \\
+        Scikit-learn & Entraînement et évaluation des modèles \\
+        Matplotlib & Visualisation des résultats \\
+        Joblib & Sauvegarde et chargement des modèles \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+L'environnement utilisé disposait notamment des versions
+suivantes :
+
+\begin{itemize}
+    \item Python : 3.13.5 ;
+    \item NumPy : 2.1.3 ;
+    \item Pandas : 2.2.3 ;
+    \item Scikit-learn : 1.6.1 ;
+    \item Matplotlib : 3.10.0.
+\end{itemize}
+
+Les expérimentations ont été exécutées sur un environnement
+disposant d'un processeur CPU, sans utilisation de GPU.
+
+\subsection{Organisation des ensembles de données}
+
+Conformément au découpage réalisé dans le chapitre précédent,
+les 335 patients annotés du dataset BraTS 2019 ont été répartis
+en trois ensembles distincts.
+
+La séparation a été effectuée au niveau des patients, avec une
+stratification selon les deux groupes HGG et LGG et une graine
+aléatoire fixée à 42.
+
+Cette séparation permet de conserver une répartition comparable
+des deux groupes dans les différents ensembles.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Répartition des patients pour l'expérimentation}
+    \label{tab:repartition_patients_ml}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Ensemble} & \textbf{HGG} &
+        \textbf{LGG} & \textbf{Total} &
+        \textbf{Pourcentage} \\
+        \midrule
+        Entraînement & 181 & 53 & 234 & 69,85\,\% \\
+        Validation & 39 & 11 & 50 & 14,93\,\% \\
+        Test & 39 & 12 & 51 & 15,22\,\% \\
+        \midrule
+        \textbf{Total} & \textbf{259} & \textbf{76} &
+        \textbf{335} & \textbf{100\,\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le rôle de chaque ensemble est différent :
+
+\begin{itemize}
+    \item \textbf{Ensemble d'entraînement :} utilisé pour
+    apprendre les relations entre les intensités IRM et les
+    classes de segmentation ;
+
+    \item \textbf{Ensemble de validation :} utilisé pour comparer
+    les performances des modèles sur des patients non utilisés
+    pendant l'entraînement ;
+
+    \item \textbf{Ensemble de test :} réservé à l'évaluation
+    finale des modèles après la comparaison sur validation.
+\end{itemize}
+
+Une vérification a été réalisée afin de confirmer l'absence de
+chevauchement entre les identifiants des patients des trois
+ensembles.
+
+Ainsi, aucun patient utilisé pour l'entraînement ne se retrouve
+dans les ensembles de validation ou de test. Cette séparation
+évite notamment qu'un même patient contribue à la fois à
+l'apprentissage et à l'évaluation des modèles.
+
+\section{Préparation des données pour le Machine Learning}
+
+\subsection{Chargement des données prétraitées}
+
+Les volumes utilisés dans cette expérimentation proviennent
+directement du prétraitement effectué au chapitre précédent.
+
+Chaque patient est représenté par un fichier au format
+\texttt{NPZ}, contenant notamment :
+
+\begin{itemize}
+    \item \texttt{images} : les quatre modalités IRM prétraitées ;
+    \item \texttt{masks} : le masque de segmentation associé ;
+    \item \texttt{patient\_id} : l'identifiant du patient ;
+    \item \texttt{z\_start} et \texttt{z\_end} : les informations
+    relatives aux coupes conservées ;
+    \item \texttt{original\_shape} : les dimensions du volume
+    d'origine.
+\end{itemize}
+
+Les données n'ont pas été normalisées une seconde fois et le
+découpage des patients n'a pas été recommencé. Les fichiers
+prétraités et les fichiers CSV issus du chapitre précédent ont
+été directement réutilisés.
+
+Pour chaque patient, les images sont organisées sous la forme :
+
+\[
+X \in \mathbb{R}^{Z \times 240 \times 240 \times 4}
+\]
+
+où :
+\begin{itemize}
+    \item $Z$ représente le nombre de coupes axiales conservées ;
+    \item $240 \times 240$ représente la résolution spatiale
+    de chaque coupe ;
+    \item $4$ représente le nombre de modalités IRM.
+\end{itemize}
+
+Le masque associé est organisé sous la forme :
+
+\[
+Y \in \mathbb{N}^{Z \times 240 \times 240}
+\]
+
+Il contient la classe réelle de chaque pixel.
+
+À titre d'exemple, le chargement d'un patient a permis de
+vérifier les dimensions suivantes :
+
+\begin{itemize}
+    \item images : $(146,240,240,4)$ ;
+    \item masques : $(146,240,240)$ ;
+    \item type des images : \texttt{float32} ;
+    \item type des masques : \texttt{uint8}.
+\end{itemize}
+
+Les quatre modalités IRM sont utilisées comme variables
+explicatives. Le masque de segmentation sert uniquement de
+variable cible pendant l'apprentissage et l'évaluation.
+
+\subsection{Représentation des classes de segmentation}
+
+Les masques prétraités contiennent quatre valeurs distinctes :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Classes utilisées pendant l'expérimentation}
+    \label{tab:classes_ml}
+    \begin{tabular}{cl}
+        \toprule
+        \textbf{Valeur} & \textbf{Signification} \\
+        \midrule
+        0 & Fond (Background) \\
+        1 & NCR/NET \\
+        2 & Œdème (ED) \\
+        3 & Tumeur rehaussée (ET) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La valeur 3 correspond à la classe de tumeur rehaussée,
+obtenue après le remappage de la valeur originale 4 vers 3
+effectué pendant le prétraitement.
+
+Le modèle apprend donc à distinguer quatre classes :
+le fond et les trois catégories de tissus tumoraux.
+
+\subsection{Transformation des volumes en données tabulaires}
+
+Les algorithmes de classification utilisés dans cette
+expérimentation attendent des données sous forme tabulaire.
+Il est donc nécessaire de transformer les volumes IRM en
+un ensemble de lignes et de colonnes.
+
+Pour cela, chaque pixel est représenté par un vecteur de
+quatre caractéristiques correspondant aux intensités des
+quatre modalités :
+
+\[
+\mathbf{x}_{i} =
+\begin{bmatrix}
+T1_i & T1ce_i & T2_i & FLAIR_i
+\end{bmatrix}
+\]
+
+La classe associée à ce pixel est extraite de la position
+correspondante dans le masque de segmentation :
+
+\[
+y_i \in \{0,1,2,3\}
+\]
+
+Ainsi, un pixel devient un exemple d'apprentissage possédant
+quatre caractéristiques numériques et une étiquette cible.
+
+Pour une coupe de dimensions $240 \times 240$, le nombre
+de pixels est :
+
+\[
+240 \times 240 = 57\,600
+\]
+
+Chaque coupe génère donc 57\,600 exemples de classification,
+chacun contenant quatre caractéristiques.
+
+Le passage d'un volume à une représentation tabulaire est
+effectué en regroupant les dimensions spatiales :
+
+\[
+X_{\text{tabulaire}}
+\in \mathbb{R}^{(Z \times 240 \times 240)\times 4}
+\]
+
+\[
+Y_{\text{tabulaire}}
+\in \mathbb{N}^{Z \times 240 \times 240}
+\]
+
+Cette transformation permet d'utiliser directement les
+algorithmes de Scikit-learn.
+
+Il est important de préciser que cette représentation ne
+conserve pas explicitement les coordonnées spatiales des
+pixels. Le modèle utilise uniquement les quatre intensités
+IRM pour effectuer sa classification.
+
+\subsection{Illustration de la transformation}
+
+La figure suivante présente le principe de transformation
+d'une image IRM en données tabulaires.
+
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/transformation_tabulaire.png}{
+        \includegraphics[width=0.85\textwidth]
+        {figures/transformation_tabulaire.png}
+    }{
+        \fbox{\parbox{0.85\textwidth}{\centering
+        Emplacement réservé à la figure illustrant la
+        transformation d'une coupe IRM en lignes de données
+        tabulaires.}}
+    }
+    \caption{Principe de transformation des pixels IRM en
+    exemples de classification}
+    \label{fig:transformation_tabulaire}
+\end{figure}
+
+\subsection{Échantillonnage des pixels d'entraînement}
+
+L'utilisation de tous les pixels de tous les volumes
+d'entraînement aurait entraîné la constitution d'un ensemble
+de données très volumineux.
+
+Afin de limiter le coût de calcul tout en conservant une
+représentation des différentes classes, un échantillonnage
+a été appliqué aux patients de l'ensemble d'entraînement.
+
+La stratégie adoptée consiste à sélectionner au maximum
+500 pixels par classe et par patient.
+
+L'échantillonnage est réalisé sans remplacement, à l'aide
+d'un générateur aléatoire initialisé avec la graine 42.
+
+Pour chaque patient d'entraînement :
+
+\begin{enumerate}
+    \item les pixels sont regroupés selon leur classe ;
+    \item un maximum de 500 pixels est sélectionné dans
+    chaque classe ;
+    \item les caractéristiques IRM correspondantes sont
+    conservées ;
+    \item les étiquettes issues du masque sont associées
+    aux caractéristiques sélectionnées.
+\end{enumerate}
+
+Lorsque le nombre de pixels disponibles pour une classe
+est inférieur à 500, les pixels disponibles sont conservés.
+
+Cette méthode permet de limiter la domination des classes
+les plus représentées et de construire un échantillon
+d'entraînement plus équilibré.
+
+Il faut toutefois souligner que cet échantillonnage concerne
+uniquement l'ensemble d'entraînement. Les ensembles de
+validation et de test ne sont pas échantillonnés de cette
+manière : ils sont évalués sur les volumes complets des
+patients.
+
+\subsection{Résultat de l'échantillonnage}
+
+Après application de cette stratégie aux 234 patients
+d'entraînement, le nombre total de pixels sélectionnés
+est de 451\,438.
+
+La répartition obtenue est présentée dans le tableau suivant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Répartition des pixels sélectionnés pour
+    l'entraînement}
+    \label{tab:repartition_pixels_train}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Classe} & \textbf{Nombre de pixels} &
+        \textbf{Pourcentage} \\
+        \midrule
+        Fond & 117\,000 & 25,92\,\% \\
+        NCR/NET & 111\,331 & 24,66\,\% \\
+        Œdème (ED) & 116\,500 & 25,81\,\% \\
+        Tumeur rehaussée (ET) & 106\,607 & 23,61\,\% \\
+        \midrule
+        \textbf{Total} & \textbf{451\,438} &
+        \textbf{100\,\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Cette distribution montre que les quatre classes sont
+représentées de manière relativement équilibrée dans
+l'échantillon d'entraînement.
+
+Cet équilibre résulte directement de la stratégie de
+sélection appliquée par patient et par classe.
+
+Il ne représente donc pas la distribution naturelle de
+l'ensemble des voxels du dataset BraTS 2019. Il s'agit
+uniquement de la distribution des exemples sélectionnés
+pour entraîner les modèles.
+
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{results/machine_learning/repartition_classes_patient.png}{
+        \includegraphics[width=0.85\textwidth]
+        {results/machine_learning/repartition_classes_patient.png}
+    }{
+        \IfFileExists{figures/repartition_classes_patient.png}{
+            \includegraphics[width=0.85\textwidth]
+            {figures/repartition_classes_patient.png}
+        }{
+            \fbox{\parbox{0.85\textwidth}{\centering
+            Emplacement réservé au graphique de répartition
+            des classes généré dans le notebook.}}
+        }
+    }
+    \caption{Répartition des classes dans les données
+    d'entraînement échantillonnées}
+    \label{fig:repartition_classes_ml}
+\end{figure}
+
+\subsection{Vérification des données}
+
+Avant l'entraînement, plusieurs contrôles ont été effectués
+sur les données tabulaires :
+
+\begin{itemize}
+    \item vérification des dimensions de la matrice des
+    caractéristiques ;
+    \item vérification de la dimension du vecteur cible ;
+    \item vérification de la présence des quatre classes ;
+    \item recherche de valeurs non finies ;
+    \item vérification de la cohérence entre les caractéristiques
+    et les étiquettes.
+\end{itemize}
+
+La matrice finale des caractéristiques possède la dimension :
+
+\[
+X_{\text{train}} =
+(451438,4)
+\]
+
+Le vecteur cible possède la dimension :
+
+\[
+Y_{\text{train}} =
+(451438,)
+\]
+
+Aucune valeur non finie n'a été détectée dans les
+caractéristiques utilisées pour l'entraînement.
+
+Les données tabulaires sont donc prêtes à être utilisées
+par les deux algorithmes étudiés.
+
+\section{Entraînement des modèles}
+
+\subsection{Entraînement du Decision Tree}
+
+Le premier modèle utilisé est un arbre de décision
+(\textit{Decision Tree}).
+
+Cet algorithme construit une succession de règles de
+décision permettant de répartir les exemples en différentes
+classes.
+
+Dans notre cas, chaque décision repose sur les valeurs
+d'intensité des quatre modalités IRM.
+
+Par exemple, l'algorithme peut apprendre qu'une combinaison
+particulière de valeurs T1ce, T2 et FLAIR est davantage
+associée à une certaine classe de segmentation.
+
+Le processus de construction de l'arbre cherche à séparer
+les exemples de manière à obtenir des groupes aussi
+homogènes que possible.
+
+\subsubsection{Configuration du modèle}
+
+Le modèle a été configuré avec les paramètres suivants :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Configuration du Decision Tree}
+    \label{tab:parametres_dt}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Paramètre} & \textbf{Valeur} \\
+        \midrule
+        Algorithme & DecisionTreeClassifier \\
+        Critère de séparation & Gini \\
+        Profondeur maximale & 20 \\
+        Nombre minimal d'échantillons par feuille & 5 \\
+        Graine aléatoire & 42 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le critère de Gini est utilisé pour mesurer l'impureté des
+groupes formés lors des séparations.
+
+La profondeur maximale de 20 limite la complexité de
+l'arbre. Le paramètre \texttt{min\_samples\_leaf=5}
+impose qu'une feuille contienne au moins cinq exemples
+d'entraînement.
+
+Ces paramètres permettent de contrôler la croissance de
+l'arbre et de limiter la complexité du modèle.
+
+\subsubsection{Résultats de l'entraînement}
+
+Après entraînement sur les 451\,438 exemples sélectionnés,
+les résultats suivants ont été obtenus :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats de l'entraînement du Decision Tree}
+    \label{tab:resultats_train_dt}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{Indicateur} & \textbf{Résultat} \\
+        \midrule
+        Temps d'entraînement & 3,29 secondes \\
+        Profondeur obtenue & 20 \\
+        Nombre de nœuds & 40\,299 \\
+        Nombre de feuilles & 20\,150 \\
+        Accuracy sur entraînement & 84,94\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le modèle a atteint une Accuracy de 84,94\,\% sur les
+données d'entraînement.
+
+Cette valeur représente la proportion d'exemples correctement
+classés parmi les exemples utilisés pour apprendre le modèle.
+
+Elle ne constitue cependant pas une mesure de sa capacité
+de généralisation à de nouveaux patients. Pour cette raison,
+une évaluation indépendante sur les ensembles de validation
+et de test est nécessaire.
+
+Le modèle entraîné a ensuite été sauvegardé à l'aide de
+Joblib afin de pouvoir être réutilisé lors des étapes
+d'évaluation sans devoir recommencer l'apprentissage.
+
+\subsection{Entraînement du Random Forest}
+
+Le deuxième modèle étudié est le Random Forest.
+
+Contrairement au Decision Tree, qui repose sur un seul arbre,
+le Random Forest combine les prédictions de plusieurs arbres
+de décision.
+
+Chaque arbre est construit de manière à introduire une
+certaine diversité dans l'ensemble. La combinaison des
+prédictions permet ensuite d'obtenir une décision finale
+par vote majoritaire pour la classification.
+
+Cette approche vise notamment à réduire la dépendance
+aux décisions d'un arbre unique et à améliorer la robustesse
+du modèle.
+
+Dans notre expérimentation, le Random Forest reçoit les
+mêmes quatre caractéristiques IRM que le Decision Tree
+et utilise exactement le même échantillon d'entraînement.
+
+\subsubsection{Configuration du modèle}
+
+Les paramètres utilisés sont présentés ci-dessous.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Configuration du Random Forest}
+    \label{tab:parametres_rf}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Paramètre} & \textbf{Valeur} \\
+        \midrule
+        Algorithme & RandomForestClassifier \\
+        Nombre d'arbres & 50 \\
+        Critère de séparation & Gini \\
+        Profondeur maximale & 20 \\
+        Nombre minimal d'échantillons par feuille & 5 \\
+        Graine aléatoire & 42 \\
+        Parallélisation & Activée (\texttt{n\_jobs=-1}) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le paramètre \texttt{n\_estimators=50} indique que la forêt
+est constituée de 50 arbres de décision.
+
+La profondeur maximale de chaque arbre est limitée à 20,
+tandis que le nombre minimal d'échantillons par feuille
+est fixé à 5.
+
+La parallélisation est activée afin de permettre à
+Scikit-learn d'utiliser les ressources CPU disponibles
+pour accélérer l'entraînement.
+
+\subsubsection{Résultats de l'entraînement}
+
+Après entraînement, les résultats obtenus sont les suivants :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats de l'entraînement du Random Forest}
+    \label{tab:resultats_train_rf}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{Indicateur} & \textbf{Résultat} \\
+        \midrule
+        Temps d'entraînement & 8,47 secondes \\
+        Nombre d'arbres & 50 \\
+        Profondeur moyenne des arbres & 20 \\
+        Profondeur maximale observée & 20 \\
+        Nombre total de nœuds & 1\,498\,082 \\
+        Accuracy sur entraînement & 86,13\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le Random Forest atteint une Accuracy de 86,13\,\% sur
+les données d'entraînement.
+
+Cette valeur est supérieure à celle obtenue par le
+Decision Tree, qui atteint 84,94\,\%.
+
+La différence observée sur l'ensemble d'entraînement est
+de 1,19 point de pourcentage.
+
+Cependant, cette comparaison ne permet pas à elle seule
+de conclure que le Random Forest généralise mieux. Il est
+nécessaire d'étudier les performances sur des patients
+indépendants.
+
+\subsection{Importance des caractéristiques}
+
+Le Random Forest permet également d'estimer l'importance
+relative des caractéristiques utilisées dans la classification.
+
+Dans notre cas, les quatre caractéristiques correspondent
+aux modalités T1, T1ce, T2 et FLAIR.
+
+Les importances obtenues sont présentées dans le tableau
+suivant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Importance des modalités IRM selon le Random Forest}
+    \label{tab:importance_features_rf}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{Modalité} & \textbf{Importance} \\
+        \midrule
+        T1ce & 0,3417 \\
+        FLAIR & 0,3084 \\
+        T2 & 0,2488 \\
+        T1 & 0,1011 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Selon cette mesure interne au modèle, T1ce présente
+l'importance la plus élevée, suivie de FLAIR, de T2
+et enfin de T1.
+
+Ces valeurs indiquent la contribution relative des
+caractéristiques aux séparations effectuées par les arbres
+du Random Forest, selon le critère d'importance utilisé
+par Scikit-learn.
+
+Il convient toutefois de ne pas interpréter ces résultats
+comme une mesure directe de l'importance clinique des
+modalités. Ils ne démontrent pas non plus qu'une modalité
+est systématiquement plus utile pour tous les patients
+ou toutes les régions tumorales.
+
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/importance_modalites_rf.png}{
+        \includegraphics[width=0.75\textwidth]
+        {figures/importance_modalites_rf.png}
+    }{
+        \fbox{\parbox{0.75\textwidth}{\centering
+        Emplacement réservé au graphique de l'importance
+        des quatre modalités IRM obtenu à partir du
+        Random Forest.}}
+    }
+    \caption{Importance relative des modalités IRM dans
+    le modèle Random Forest}
+    \label{fig:importance_modalites_rf}
+\end{figure}
+
+\subsection{Comparaison initiale des modèles sur entraînement}
+
+Les deux modèles ont été entraînés sur le même échantillon
+de 451\,438 pixels.
+
+Le tableau suivant récapitule leurs principales performances
+sur les données d'entraînement.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparaison initiale des modèles sur entraînement}
+    \label{tab:comparaison_train}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Indicateur} & \textbf{Decision Tree} &
+        \textbf{Random Forest} \\
+        \midrule
+        Temps d'entraînement & 3,29 s & 8,47 s \\
+        Accuracy & 84,94\,\% & 86,13\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le Random Forest présente une Accuracy d'entraînement
+supérieure, mais nécessite davantage de temps de calcul.
+
+Il possède également une structure plus volumineuse,
+puisqu'il regroupe 50 arbres et environ 1,5 million de
+nœuds au total.
+
+Ces observations mettent en évidence le compromis entre
+la simplicité d'un arbre unique et la complexité d'une
+méthode ensembliste.
+
+\section{Évaluation des modèles sur l'ensemble de validation}
+
+\subsection{Objectif de la validation}
+
+Après l'entraînement, les deux modèles ont été évalués
+sur l'ensemble de validation composé de 50 patients,
+dont 39 HGG et 11 LGG.
+
+Cet ensemble n'a pas participé à l'apprentissage des modèles.
+Il permet donc d'étudier leur comportement sur des patients
+indépendants des données d'entraînement.
+
+L'évaluation est effectuée sur les volumes complets de
+chaque patient, et non uniquement sur les pixels
+échantillonnés pendant l'entraînement.
+
+Cette distinction est importante : l'échantillonnage a été
+utilisé pour réduire le volume des données d'apprentissage,
+mais les performances doivent être mesurées sur les données
+réelles des patients de validation.
+
+\subsection{Procédure d'évaluation}
+
+Pour chaque patient de validation, les opérations suivantes
+ont été effectuées :
+
+\begin{enumerate}
+    \item chargement du fichier prétraité du patient ;
+    \item récupération des quatre modalités IRM et du masque
+    réel ;
+    \item traitement des coupes axiales une par une ;
+    \item transformation de chaque coupe en une matrice de
+    pixels possédant quatre caractéristiques ;
+    \item prédiction de la classe de chaque pixel ;
+    \item reconstruction du volume de segmentation prédit ;
+    \item comparaison du volume prédit avec le masque réel ;
+    \item calcul des métriques pour le patient concerné.
+\end{enumerate}
+
+L'inférence est effectuée coupe par coupe afin de limiter
+la quantité de données manipulées simultanément en mémoire.
+
+Une fois les prédictions obtenues, les métriques sont
+calculées à partir des volumes complets.
+
+Cette procédure est répétée pour les 50 patients et pour
+chacun des deux modèles.
+
+Au total, 100 évaluations patient-modèle sont ainsi réalisées :
+50 pour le Decision Tree et 50 pour le Random Forest.
+
+\subsection{Métriques d'évaluation}
+
+Afin de comparer les performances des deux approches,
+plusieurs métriques ont été utilisées.
+
+Elles permettent d'évaluer différents aspects de la
+classification et de la segmentation.
+
+\subsubsection{Accuracy}
+
+L'Accuracy représente la proportion de pixels correctement
+classés parmi l'ensemble des pixels évalués.
+
+Elle est définie par :
+
+\[
+Accuracy =
+\frac{TP+TN}{TP+TN+FP+FN}
+\]
+
+où :
+\begin{itemize}
+    \item $TP$ : vrais positifs ;
+    \item $TN$ : vrais négatifs ;
+    \item $FP$ : faux positifs ;
+    \item $FN$ : faux négatifs.
+\end{itemize}
+
+Cette métrique donne une indication générale de la qualité
+de classification.
+
+Cependant, dans le contexte de la segmentation cérébrale,
+elle doit être interprétée avec prudence, car le fond peut
+représenter une proportion importante des pixels.
+
+Un modèle peut donc obtenir une Accuracy élevée tout en
+présentant des erreurs importantes sur les régions tumorales.
+
+\subsubsection{Dice Similarity Coefficient}
+
+Le coefficient Dice mesure le degré de recouvrement entre
+la segmentation prédite et la segmentation de référence.
+
+Il est défini par :
+
+\[
+Dice =
+\frac{2|P \cap G|}{|P|+|G|}
+\]
+
+où :
+\begin{itemize}
+    \item $P$ représente l'ensemble des pixels prédits
+    comme appartenant à la région considérée ;
+    \item $G$ représente l'ensemble des pixels appartenant
+    à cette région dans le masque réel.
+\end{itemize}
+
+Le coefficient Dice varie entre 0 et 1.
+
+Une valeur proche de 1 indique un fort recouvrement entre
+la prédiction et la référence, tandis qu'une valeur proche
+de 0 indique un faible recouvrement.
+
+Cette métrique est particulièrement importante pour
+évaluer la qualité des segmentations tumorales.
+
+\subsubsection{Intersection over Union}
+
+L'Intersection over Union (IoU), également appelée
+indice de Jaccard, mesure la proportion de recouvrement
+entre la prédiction et la référence par rapport à leur
+union.
+
+Sa formule est :
+
+\[
+IoU =
+\frac{|P \cap G|}{|P \cup G|}
+\]
+
+Elle varie également entre 0 et 1.
+
+Plus sa valeur est élevée, plus la segmentation prédite
+correspond à la segmentation réelle.
+
+\subsubsection{Sensitivity}
+
+La sensibilité, également appelée rappel (\textit{Recall}),
+mesure la proportion de pixels réellement positifs qui
+ont été correctement identifiés par le modèle.
+
+Elle est définie par :
+
+\[
+Sensitivity =
+\frac{TP}{TP+FN}
+\]
+
+Une sensibilité élevée signifie que le modèle retrouve
+une grande partie des pixels appartenant à la région
+tumorale considérée.
+
+Cependant, cette métrique ne pénalise pas directement
+les faux positifs. Elle doit donc être interprétée
+conjointement avec le Dice et l'IoU.
+
+\subsection{Régions tumorales évaluées}
+
+Les métriques de segmentation sont calculées pour trois
+régions dérivées des classes présentes dans les masques.
+
+Il s'agit de :
+
+\begin{itemize}
+    \item \textbf{Whole Tumor (WT) :} ensemble des régions
+    tumorales ;
+    \item \textbf{Tumor Core (TC) :} région centrale de
+    la tumeur ;
+    \item \textbf{Enhancing Tumor (ET) :} région de
+    tumeur rehaussée.
+\end{itemize}
+
+À partir des étiquettes remappées utilisées dans notre
+expérimentation, ces régions sont construites comme suit :
+
+\[
+WT = \{1,2,3\}
+\]
+
+\[
+TC = \{1,3\}
+\]
+
+\[
+ET = \{3\}
+\]
+
+Le fond, correspondant à la classe 0, n'est pas inclus
+dans ces trois régions tumorales.
+
+Pour chaque patient, les métriques Dice, IoU et
+Sensitivity sont calculées séparément pour WT, TC et ET.
+
+Cette organisation permet d'étudier les performances
+des modèles à plusieurs niveaux de segmentation.
+
+\subsection{Convention de calcul des métriques}
+
+Les métriques sont calculées au niveau de chaque patient,
+à partir de l'ensemble de son volume.
+
+Les résultats globaux présentés dans ce chapitre
+correspondent ensuite à la moyenne des valeurs obtenues
+pour les patients évalués.
+
+Cette méthode donne le même poids à chaque patient,
+indépendamment du nombre de coupes conservées dans
+son volume.
+
+Lorsqu'une région est absente à la fois de la référence
+et de la prédiction, son coefficient de recouvrement
+n'est pas défini par la formule habituelle. Dans ce cas,
+la valeur est considérée comme non définie et n'est pas
+prise en compte dans la moyenne correspondante.
+
+Cette convention évite d'attribuer automatiquement
+une performance parfaite à une région absente des
+deux segmentations.
+
+\subsection{Résultats obtenus sur validation}
+
+L'évaluation a été exécutée sur les 50 patients de validation.
+
+Le temps observé pour l'évaluation du Decision Tree
+est d'environ 1 minute et 36 secondes.
+
+Pour le Random Forest, l'évaluation a nécessité environ
+8 minutes et 45 secondes.
+
+Les résultats moyens obtenus sont présentés dans le
+tableau suivant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparaison des modèles sur l'ensemble de validation}
+    \label{tab:resultats_validation}
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Métrique} & \textbf{Decision Tree} &
+        \textbf{Random Forest} \\
+        \midrule
+        Accuracy & 0,9315 & \textbf{0,9406} \\
+        Dice WT & 0,2622 & \textbf{0,2962} \\
+        Dice TC & 0,1712 & \textbf{0,2107} \\
+        Dice ET & 0,2751 & \textbf{0,3028} \\
+        IoU WT & 0,1575 & \textbf{0,1842} \\
+        IoU TC & 0,0974 & \textbf{0,1240} \\
+        IoU ET & 0,1743 & \textbf{0,1969} \\
+        Sensitivity WT & 0,9643 & \textbf{0,9689} \\
+        Sensitivity TC & 0,8106 & \textbf{0,8273} \\
+        Sensitivity ET & 0,7620 & \textbf{0,8037} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Les résultats montrent que le Random Forest obtient
+des valeurs supérieures à celles du Decision Tree
+pour toutes les métriques présentées.
+
+L'Accuracy du Random Forest atteint 0,9406,
+contre 0,9315 pour le Decision Tree.
+
+La différence est également visible sur les coefficients
+Dice. Pour la région WT, le Random Forest obtient 0,2962,
+contre 0,2622 pour l'arbre de décision.
+
+Pour la région TC, les valeurs sont respectivement
+de 0,2107 et 0,1712.
+
+Enfin, pour la région ET, le Random Forest obtient
+un Dice de 0,3028, contre 0,2751 pour le Decision Tree.
+
+Ces résultats indiquent que le Random Forest présente
+un meilleur recouvrement entre les régions prédites
+et les régions réelles sur l'ensemble de validation.
+
+Les valeurs de sensibilité sont également élevées,
+notamment pour la région WT, avec 0,9689 pour le
+Random Forest et 0,9643 pour le Decision Tree.
+
+Cependant, les coefficients Dice restent relativement
+faibles. Cela indique que, malgré leur capacité à
+retrouver une grande partie des pixels tumoraux,
+les modèles ne délimitent pas encore précisément
+les régions concernées.
+
+\subsection{Comparaison graphique des métriques}
+
+Afin de faciliter l'interprétation des résultats,
+une représentation graphique des performances des
+deux modèles peut être ajoutée.
+
+Elle permet notamment de visualiser les différences
+entre les coefficients Dice, IoU et Sensitivity
+pour les trois régions tumorales.
+
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/comparaison_validation.png}{
+        \includegraphics[width=0.95\textwidth]
+        {figures/comparaison_validation.png}
+    }{
+        \fbox{\parbox{0.90\textwidth}{\centering
+        Emplacement réservé au graphique comparant les
+        métriques des deux modèles sur l'ensemble
+        de validation.}}
+    }
+    \caption{Comparaison graphique des performances sur validation}
+    \label{fig:comparaison_validation}
+\end{figure}
+
+\section{Visualisation qualitative des segmentations}
+
+\subsection{Objectif de la visualisation}
+
+En complément des métriques numériques, une analyse
+visuelle des segmentations permet d'observer directement
+les prédictions produites par les modèles.
+
+Cette étape est importante, car les valeurs numériques
+ne permettent pas toujours de comprendre la nature
+des erreurs réalisées par les algorithmes.
+
+Une visualisation comparative a donc été réalisée
+sur un patient de validation.
+
+Le patient sélectionné est :
+
+\begin{center}
+    \texttt{BraTS19\_TCIA01\_221\_1}
+\end{center}
+
+La coupe axiale étudiée correspond à la coupe numéro 103.
+
+Quatre représentations sont comparées :
+
+\begin{enumerate}
+    \item l'image IRM FLAIR originale ;
+    \item le masque de segmentation réel ;
+    \item la prédiction du Decision Tree ;
+    \item la prédiction du Random Forest.
+\end{enumerate}
+
+\subsection{Résultat de la visualisation}
+
+La figure suivante présente les résultats obtenus pour
+le patient sélectionné.
+
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{figures/comparaison_segmentation_ml.png}{
+        \includegraphics[width=\textwidth]
+        {figures/comparaison_segmentation_ml.png}
+    }{
+        \fbox{\parbox{0.95\textwidth}{\centering
+        Insérer ici la capture de la visualisation obtenue
+        dans le notebook, comprenant les quatre panneaux :
+        image FLAIR, masque réel, prédiction Decision Tree
+        et prédiction Random Forest.}}
+    }
+    \caption{Comparaison visuelle des segmentations pour le
+    patient BraTS19\_TCIA01\_221\_1, coupe 103}
+    \label{fig:visualisation_segmentation_ml}
+\end{figure}
+
+\subsection{Analyse des prédictions}
+
+L'observation de l'image FLAIR permet de distinguer
+une anomalie dans la région centrale du cerveau.
+
+Le masque réel montre les différentes composantes
+de la région tumorale. Les classes NCR/NET, œdème
+et tumeur rehaussée sont représentées séparément.
+
+La prédiction du Decision Tree permet de retrouver
+certaines parties de la région tumorale. Toutefois,
+elle présente également de nombreuses zones classées
+comme tumorales en dehors de la région de référence.
+
+Le Random Forest produit une segmentation légèrement
+différente. Certaines zones tumorales sont mieux
+représentées, mais des prédictions dispersées restent
+visibles dans d'autres parties du cerveau.
+
+Les deux modèles présentent donc des difficultés
+à reproduire précisément les contours et l'organisation
+spatiale de la tumeur.
+
+Cette observation est cohérente avec les résultats
+quantitatifs obtenus sur validation, notamment avec
+les coefficients Dice relativement faibles.
+
+\subsection{Limites observées sur la visualisation}
+
+La principale limite observée concerne l'absence
+de prise en compte explicite du contexte spatial.
+
+En effet, les modèles reçoivent uniquement les
+quatre valeurs d'intensité IRM associées à chaque pixel.
+
+Ils ne disposent pas directement d'informations sur
+la position du pixel, ses voisins ou la forme globale
+de la région tumorale.
+
+Ainsi, deux pixels situés dans des régions anatomiques
+différentes peuvent présenter des intensités similaires
+et être classés de manière identique par le modèle.
+
+Cette situation peut expliquer certaines prédictions
+dispersées observées dans les résultats.
+
+Il faut également rappeler que cette analyse porte
+sur un seul patient et une seule coupe. Elle illustre
+le comportement des modèles, mais ne suffit pas à
+caractériser à elle seule leurs performances sur
+l'ensemble des patients.
+
+\section{Évaluation finale sur l'ensemble de test}
+
+\subsection{Objectif de l'évaluation finale}
+
+Après la comparaison des modèles sur l'ensemble de
+validation, une dernière évaluation a été réalisée
+sur l'ensemble de test.
+
+Cet ensemble comprend 51 patients, répartis comme suit :
+
+\begin{itemize}
+    \item 39 patients HGG ;
+    \item 12 patients LGG.
+\end{itemize}
+
+Contrairement à l'ensemble de validation, l'ensemble
+de test est réservé à l'évaluation finale.
+
+Les modèles utilisés sont ceux qui ont été entraînés
+sur les 234 patients de l'ensemble d'entraînement.
+
+Aucun nouvel entraînement n'a été effectué à partir
+des patients de validation ou de test.
+
+Cette procédure permet de mesurer les performances
+des modèles sur des patients indépendants des données
+ayant servi à leur apprentissage et à leur comparaison.
+
+\subsection{Vérification de l'indépendance des ensembles}
+
+Avant l'évaluation, une vérification a été effectuée
+sur les identifiants des patients.
+
+Les trois ensembles ont été comparés afin de confirmer
+qu'aucun patient n'apparaît simultanément dans deux
+ensembles différents.
+
+Les résultats de cette vérification ont confirmé
+l'absence de chevauchement entre :
+
+\begin{itemize}
+    \item l'entraînement et la validation ;
+    \item l'entraînement et le test ;
+    \item la validation et le test.
+\end{itemize}
+
+Les 51 patients de test sont donc indépendants des
+patients utilisés pendant les étapes précédentes.
+
+\subsection{Procédure d'évaluation}
+
+La procédure utilisée est identique à celle appliquée
+sur l'ensemble de validation.
+
+Pour chaque patient, les quatre modalités IRM sont
+chargées, puis les prédictions sont effectuées coupe
+par coupe.
+
+Le volume de segmentation obtenu est ensuite comparé
+au masque réel à l'aide des mêmes métriques :
+Accuracy, Dice, IoU et Sensitivity.
+
+Les deux modèles sont évalués sur les 51 patients.
+
+Au total, 102 évaluations patient-modèle sont réalisées :
+51 pour le Decision Tree et 51 pour le Random Forest.
+
+Cette cohérence du protocole permet de comparer
+directement les résultats de validation et de test.
+
+\subsection{Résultats obtenus sur l'ensemble de test}
+
+Les temps d'évaluation observés sont les suivants :
+
+\begin{itemize}
+    \item Decision Tree : 96,68 secondes ;
+    \item Random Forest : 544,01 secondes.
+\end{itemize}
+
+Le tableau suivant présente les performances moyennes
+obtenues sur les 51 patients.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Résultats finaux des modèles sur l'ensemble de test}
+    \label{tab:resultats_test}
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Métrique} & \textbf{Decision Tree} &
+        \textbf{Random Forest} \\
+        \midrule
+        Accuracy & 0,9302 & \textbf{0,9393} \\
+        Dice WT & 0,2468 & \textbf{0,2767} \\
+        Dice TC & 0,1653 & \textbf{0,2075} \\
+        Dice ET & 0,2455 & \textbf{0,2617} \\
+        IoU WT & 0,1485 & \textbf{0,1718} \\
+        IoU TC & 0,0947 & \textbf{0,1240} \\
+        IoU ET & 0,1591 & \textbf{0,1729} \\
+        Sensitivity WT & 0,9707 & \textbf{0,9753} \\
+        Sensitivity TC & 0,8110 & \textbf{0,8268} \\
+        Sensitivity ET & 0,7777 & \textbf{0,8121} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Les résultats montrent que le Random Forest obtient
+les meilleures valeurs pour toutes les métriques
+présentées.
+
+Son Accuracy atteint 0,9393, contre 0,9302 pour
+le Decision Tree.
+
+La différence est également observée pour les
+coefficients Dice :
+
+\begin{itemize}
+    \item Dice WT : 0,2767 pour le Random Forest contre
+    0,2468 pour le Decision Tree ;
+    \item Dice TC : 0,2075 contre 0,1653 ;
+    \item Dice ET : 0,2617 contre 0,2455.
+\end{itemize}
+
+Le Random Forest obtient également de meilleures
+valeurs d'IoU et de sensibilité pour les trois
+régions tumorales.
+
+Ces résultats confirment que, parmi les deux modèles
+étudiés, le Random Forest fournit les meilleures
+performances de segmentation sur l'ensemble de test.
+
+Cependant, malgré cette amélioration, les coefficients
+Dice restent relativement faibles. Les modèles ne
+parviennent donc pas encore à reproduire avec une
+précision satisfaisante les régions tumorales.
+
+\subsection{Comparaison entre validation et test}
+
+Il est également important de vérifier la stabilité
+des performances entre l'ensemble de validation et
+l'ensemble de test.
+
+Le tableau suivant présente les principales métriques
+obtenues pour les deux modèles.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparaison des résultats entre validation et test}
+    \label{tab:validation_test}
+    \small
+    \begin{tabular}{llcc}
+        \toprule
+        \textbf{Modèle} & \textbf{Métrique} &
+        \textbf{Validation} & \textbf{Test} \\
+        \midrule
+        Decision Tree & Accuracy & 0,9315 & 0,9302 \\
+        Decision Tree & Dice WT & 0,2622 & 0,2468 \\
+        Decision Tree & Dice TC & 0,1712 & 0,1653 \\
+        Decision Tree & Dice ET & 0,2751 & 0,2455 \\
+        \midrule
+        Random Forest & Accuracy & 0,9406 & 0,9393 \\
+        Random Forest & Dice WT & 0,2962 & 0,2767 \\
+        Random Forest & Dice TC & 0,2107 & 0,2075 \\
+        Random Forest & Dice ET & 0,3028 & 0,2617 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Pour les deux modèles, les valeurs obtenues sur le test
+sont légèrement inférieures à celles de validation
+pour les métriques présentées.
+
+Toutefois, les performances restent relativement
+proches entre les deux ensembles.
+
+L'Accuracy du Decision Tree passe de 0,9315 à 0,9302,
+tandis que celle du Random Forest passe de 0,9406
+à 0,9393.
+
+Cette proximité suggère que les performances observées
+pendant la validation se maintiennent globalement
+sur les patients de test.
+
+Il convient néanmoins de ne pas interpréter cette
+stabilité comme une garantie de généralisation à
+d'autres populations ou à d'autres bases de données.
+
+\subsection{Comparaison du temps d'évaluation}
+
+Le temps de calcul constitue également un élément
+important de la comparaison.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Temps d'évaluation sur l'ensemble de test}
+    \label{tab:temps_test}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{Modèle} & \textbf{Temps d'évaluation} \\
+        \midrule
+        Decision Tree & 96,68 secondes \\
+        Random Forest & 544,01 secondes \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Le Random Forest nécessite environ 544 secondes
+pour évaluer les 51 patients, contre environ
+97 secondes pour le Decision Tree.
+
+Son temps d'évaluation est donc approximativement
+5,6 fois supérieur.
+
+Cette différence s'explique notamment par le fait
+que le Random Forest doit effectuer les prédictions
+à l'aide de 50 arbres de décision, alors que le
+Decision Tree repose sur un seul arbre.
+
+Le Random Forest offre ainsi de meilleures performances,
+mais au prix d'un coût de calcul plus important.
+
+\section{Discussion générale et limites de l'approche}
+
+\subsection{Comparaison globale des deux modèles}
+
+Les résultats obtenus sur validation et sur test
+montrent une tendance cohérente : le Random Forest
+surpasse le Decision Tree pour toutes les métriques
+présentées.
+
+Cette amélioration concerne aussi bien l'Accuracy
+que les coefficients Dice, les valeurs d'IoU et
+la sensibilité des trois régions tumorales.
+
+La combinaison de plusieurs arbres permet au
+Random Forest de produire des prédictions globalement
+plus performantes que celles obtenues avec un arbre
+unique dans cette expérimentation.
+
+Le Decision Tree présente néanmoins certains avantages.
+Son entraînement et son évaluation sont plus rapides,
+et sa structure est plus simple à interpréter.
+
+Le choix entre les deux modèles dépend donc du compromis
+recherché entre performance, temps de calcul et complexité.
+
+Dans le cadre de notre expérimentation, le Random Forest
+constitue le meilleur des deux modèles étudiés en matière
+de performances de segmentation.
+
+\subsection{Limites liées à l'Accuracy}
+
+Les deux modèles obtiennent des valeurs d'Accuracy
+supérieures à 93\,\% sur l'ensemble de test.
+
+Cependant, ces valeurs doivent être interprétées
+avec prudence.
+
+En effet, l'Accuracy prend en compte l'ensemble des
+pixels, y compris les pixels appartenant au fond.
+
+Dans une image cérébrale, les pixels du fond peuvent
+représenter une proportion importante de l'image.
+
+Il est donc possible d'obtenir une Accuracy élevée
+sans pour autant obtenir une segmentation précise
+des régions tumorales.
+
+Les coefficients Dice et IoU apportent une information
+complémentaire en mesurant directement le recouvrement
+entre la prédiction et le masque réel.
+
+Dans notre expérimentation, les valeurs de Dice restent
+relativement faibles, ce qui met en évidence les
+difficultés rencontrées par les modèles pour délimiter
+correctement les régions tumorales.
+
+\subsection{Limites liées à la classification pixel par pixel}
+
+La principale limite de l'approche expérimentée
+réside dans la représentation individuelle des pixels.
+
+Chaque pixel est classé à partir de ses quatre
+intensités IRM, sans utilisation explicite des
+informations spatiales qui l'entourent.
+
+Pourtant, la segmentation d'une tumeur ne dépend
+pas uniquement de l'intensité d'un pixel.
+
+Elle dépend également :
+\begin{itemize}
+    \item de la position du pixel dans l'image ;
+    \item des relations avec les pixels voisins ;
+    \item de la forme des structures anatomiques ;
+    \item de la continuité spatiale des régions tumorales ;
+    \item de l'organisation globale des tissus.
+\end{itemize}
+
+L'absence de prise en compte explicite de ces informations
+peut conduire à des prédictions dispersées ou à des
+régions tumorales mal délimitées.
+
+Cette limite a été observée directement dans la
+visualisation des prédictions des deux modèles.
+
+\subsection{Limites liées aux caractéristiques utilisées}
+
+Les modèles utilisent uniquement les quatre modalités
+IRM comme caractéristiques.
+
+Aucune caractéristique spatiale ou anatomique
+supplémentaire n'a été ajoutée à la représentation
+tabulaire.
+
+Cette approche permet de conserver une architecture
+simple, mais limite les informations disponibles
+pour effectuer la classification.
+
+Par ailleurs, les importances calculées par le
+Random Forest indiquent uniquement la contribution
+relative des variables selon le fonctionnement
+interne du modèle.
+
+Elles ne constituent pas une interprétation médicale
+des modalités IRM.
+
+\subsection{Limites de l'échantillonnage}
+
+L'échantillonnage utilisé pendant l'entraînement
+a permis de réduire le nombre d'exemples et de
+limiter le coût de calcul.
+
+La sélection d'un maximum de 500 pixels par classe
+et par patient a également permis d'obtenir une
+distribution relativement équilibrée entre les
+quatre classes.
+
+Cependant, cette stratégie implique qu'une partie
+des pixels disponibles dans les volumes d'entraînement
+n'a pas été utilisée.
+
+Le modèle apprend donc à partir d'un échantillon
+des données plutôt qu'à partir de l'ensemble des
+pixels disponibles.
+
+Les résultats obtenus doivent ainsi être interprétés
+en tenant compte de cette stratégie d'échantillonnage.
+
+\subsection{Limites de l'expérimentation}
+
+Plusieurs limites doivent être prises en considération
+dans l'interprétation des résultats :
+
+\begin{itemize}
+    \item seuls deux algorithmes de Machine Learning
+    classique ont été étudiés ;
+
+    \item les caractéristiques utilisées se limitent
+    aux intensités des quatre modalités IRM ;
+
+    \item les modèles effectuent une classification
+    individuelle des pixels sans exploiter explicitement
+    leur contexte spatial ;
+
+    \item les performances de segmentation restent
+    limitées malgré des valeurs d'Accuracy élevées ;
+
+    \item les résultats sont obtenus sur le dataset
+    BraTS 2019 et ne permettent pas, à eux seuls,
+    de conclure sur la généralisation à d'autres
+    bases de données.
+\end{itemize}
+
+Ces limites montrent l'intérêt d'étudier des méthodes
+capables d'exploiter directement les relations spatiales
+et les structures présentes dans les images médicales.
+
+\section{Conclusion du chapitre}
+
+Ce chapitre a présenté la mise en œuvre de deux
+algorithmes de Machine Learning classique pour la
+segmentation des tumeurs cérébrales à partir du
+dataset BraTS 2019.
+
+L'expérimentation a commencé par le chargement des
+données prétraitées et la transformation des volumes
+IRM en données tabulaires.
+
+Chaque pixel a été représenté par quatre caractéristiques
+correspondant aux modalités T1, T1ce, T2 et FLAIR.
+Le masque de segmentation a été utilisé comme variable
+cible afin d'apprendre à distinguer les quatre classes :
+le fond, NCR/NET, l'œdème et la tumeur rehaussée.
+
+Afin de limiter le coût de calcul, un échantillonnage
+de 500 pixels au maximum par classe et par patient
+a été appliqué aux 234 patients d'entraînement.
+Cette opération a permis de constituer un ensemble
+de 451\,438 exemples.
+
+Deux modèles ont ensuite été entraînés :
+un Decision Tree et un Random Forest.
+
+Les performances ont été comparées sur 50 patients
+de validation, puis évaluées une dernière fois sur
+51 patients de test, sans chevauchement entre les
+ensembles.
+
+Les résultats obtenus montrent que le Random Forest
+surpasse le Decision Tree pour l'ensemble des métriques
+présentées sur validation et sur test.
+
+Sur l'ensemble de test, il atteint notamment une
+Accuracy de 0,9393, un Dice de 0,2767 pour WT,
+de 0,2075 pour TC et de 0,2617 pour ET.
+
+Malgré ces résultats supérieurs, les deux modèles
+présentent des limites importantes en matière de
+précision de segmentation. Les visualisations
+montrent notamment la présence de prédictions
+dispersées en dehors des régions tumorales réelles.
+
+Ces observations mettent en évidence les limites
+d'une classification pixel par pixel fondée uniquement
+sur les intensités des modalités IRM.
+
+Pour aller plus loin, il devient nécessaire d'étudier
+une approche capable de prendre en compte les
+informations spatiales et les relations entre les
+pixels.
+
+Le chapitre suivant sera ainsi consacré à
+l'expérimentation d'une méthode de Deep Learning
+fondée sur une architecture U-Net 2D, afin d'étudier
+sa capacité à apprendre directement les caractéristiques
+spatiales des images IRM et à produire des segmentations
+tumorales plus cohérentes.
+
+% ================= CHAPITRE 5 =================
+\chapter{Expérimentations en deep learning}
+\section{Objectif et démarche}
+\section{Architectures implémentées}
+
+\section{Configuration de l'entraînement}       % CRUCIAL
+\subsection{Fonction de perte et optimiseur}
+\subsection{Hyperparamètres}
+
+\section{Entraînement du U-Net}
+\section{Entraînement du U-Net++}
+\section{Résultats sur la validation}
+\section{Expériences complémentaires (optionnelles)}
+\section{Conclusion du chapitre}
+
+% ================= CHAPITRE 6 =================
+\chapter{Résultats et discussion}
+\section{Protocole d'évaluation final}
+\section{Résultats quantitatifs}
+\section{Résultats qualitatifs}
+\section{Analyse des erreurs}
+
+\section{Discussion : machine learning contre deep learning}  % CRUCIAL
+\subsection{Ce que le deep learning apporte}
+\subsection{Ce qu'il coûte}
+\subsection{U-Net contre U-Net++}
+
+\section{Choix du modèle final}
+\section{Comparaison avec l'état de l'art}
+\section{Limites du travail}
+\section{Conclusion du chapitre}
+
+% ================= CHAPITRE 7 =================
+\chapter{Interface de segmentation}
+\section{Cahier des charges}
+\section{Architecture de l'application}
+\section{Implémentation}
+\section{Démonstration}
+\section{Limites et améliorations possibles}
+\section{Conclusion du chapitre}
+
+% ================= FIN =================
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+
+\chapter*{Bibliographie}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\begingroup
+\renewcommand{\chapter}[2]{}
+\begin{thebibliography}{99}
+
+\bibitem{Menze2015}
+B.~H. Menze et al., ``The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS),'' \textit{IEEE Transactions on Medical Imaging}, vol.~34, no.~10, pp.~1993--2024, 2015. doi: 10.1109/TMI.2014.2377694.
+
+\bibitem{Bakas2017}
+S.~Bakas et al., ``Advancing The Cancer Genome Atlas glioma MRI collections with expert segmentation labels and radiomic features,'' \textit{Scientific Data}, vol.~4, article~170117, 2017. doi: 10.1038/sdata.2017.117.
+
+\bibitem{Bakas2018}
+S.~Bakas et al., ``Identifying the Best Machine Learning Algorithms for Brain Tumor Segmentation, Progression Assessment, and Overall Survival Prediction in the BRATS Challenge,'' arXiv:1811.02629, 2018.
+
+\bibitem{Louis2021}
+D.~N. Louis et al., ``The 2021 WHO Classification of Tumors of the Central Nervous System: a summary,'' \textit{Neuro-Oncology}, vol.~23, no.~8, pp.~1231--1251, 2021. doi: 10.1093/neuonc/noab106.
+
+\bibitem{Gillies2017}
+R.~J. Gillies et al., ``Current Clinical Brain Tumor Imaging,'' \textit{Radiology}, 2017. % Vérifier les métadonnées bibliographiques exactes avant la version finale.
+
+\bibitem{Brats2019}
+Center for Biomedical Image Computing and Analytics (CBICA), ``Multimodal Brain Tumor Segmentation Challenge 2019: Data,'' University of Pennsylvania. Disponible sur : \url{https://www.med.upenn.edu/cbica/brats2019/data.html}.
+
+\bibitem{quinlan1986}
+J.~R. Quinlan, ``Induction of Decision Trees,'' \textit{Machine Learning}, vol.~1, no.~1, pp.~81--106, 1986. doi: 10.1007/BF00116251.
+
+\bibitem{breiman2001}
+L.~Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001. doi: 10.1023/A:1010933404324.
+
+\bibitem{goodfellow2016}
+I.~Goodfellow, Y.~Bengio, and A.~Courville, \textit{Deep Learning}. MIT Press, 2016. Disponible sur : \url{https://www.deeplearningbook.org/}.
+
+\bibitem{lecun2015}
+Y.~LeCun, Y.~Bengio, and G.~Hinton, ``Deep Learning,'' \textit{Nature}, vol.~521, pp.~436--444, 2015. doi: 10.1038/nature14539.
+
+\bibitem{magadza2021}
+T.~Magadza and S.~Viriri, ``Deep Learning for Brain Tumor Segmentation: A Survey of State-of-the-Art,'' \textit{Journal of Imaging}, vol.~7, no.~2, p.~19, 2021. doi: 10.3390/jimaging7020019.
+
+\bibitem{long2015}
+J.~Long, E.~Shelhamer, and T.~Darrell, ``Fully Convolutional Networks for Semantic Segmentation,'' in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.~3431--3440, 2015. doi: 10.1109/CVPR.2015.7298965.
+
+\bibitem{ronneberger2015}
+O.~Ronneberger, P.~Fischer, and T.~Brox, ``U-Net: Convolutional Networks for Biomedical Image Segmentation,'' in \textit{Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015}, LNCS vol.~9351, pp.~234--241, Springer, 2015. doi: 10.1007/978-3-319-24574-4\_28.
+
+\bibitem{zhou2018unetplusplus}
+Z.~Zhou, M.~M.~R. Siddiquee, N.~Tajbakhsh, and J.~Liang, ``UNet++: A Nested U-Net Architecture for Medical Image Segmentation,'' in \textit{Deep Learning in Medical Image Analysis and Multimodal Learning for Clinical Decision Support}, LNCS vol.~11045, pp.~3--11, Springer, 2018. doi: 10.1007/978-3-030-00889-5\_1.
+
+\bibitem{zhou2020unetplusplus}
+Z.~Zhou, M.~M.~R. Siddiquee, N.~Tajbakhsh, and J.~Liang, ``UNet++: Redesigning Skip Connections to Exploit Multiscale Features in Image Segmentation,'' \textit{IEEE Transactions on Medical Imaging}, vol.~39, no.~6, pp.~1856--1867, 2020. doi: 10.1109/TMI.2019.2959609.
+
+\bibitem{cicek2016}
+Ö.~Çiçek, A.~Abdulkadir, S.~S. Lienkamp, T.~Brox, and O.~Ronneberger, ``3D U-Net: Learning Dense Volumetric Segmentation from Sparse Annotation,'' in \textit{Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2016}, LNCS vol.~9901, pp.~424--432, Springer, 2016. doi: 10.1007/978-3-319-46723-8\_49.
+
+\bibitem{milletari2016}
+F.~Milletari, N.~Navab, and S.-A. Ahmadi, ``V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation,'' in \textit{2016 Fourth International Conference on 3D Vision (3DV)}, pp.~565--571, IEEE, 2016. doi: 10.1109/3DV.2016.79.
+
+\bibitem{sudre2017}
+C.~H. Sudre, W.~Li, T.~Vercauteren, S.~Ourselin, and M.~J. Cardoso, ``Generalised Dice Overlap as a Deep Learning Loss Function for Highly Unbalanced Segmentations,'' in \textit{Deep Learning in Medical Image Analysis and Multimodal Learning for Clinical Decision Support}, LNCS vol.~10553, pp.~240--248, Springer, 2017. doi: 10.1007/978-3-319-67558-9\_28.
+
+\bibitem{taha2015}
+A.~A. Taha and A.~Hanbury, ``Metrics for Evaluating 3D Medical Image Segmentation: Analysis, Selection, and Tool,'' \textit{BMC Medical Imaging}, vol.~15, no.~1, p.~29, 2015. doi: 10.1186/s12880-015-0068-x.
+
+\bibitem{muller2022}
+D.~Muller, I.~Soto-Rey, and F.~Kramer, ``Towards a Guideline for Evaluation Metrics in Medical Image Segmentation,'' \textit{BMC Research Notes}, vol.~15, no.~1, p.~210, 2022. doi: 10.1186/s13104-022-06096-y.
+
+\bibitem{brats2019eval}
+Center for Biomedical Image Computing and Analytics (CBICA), ``Multimodal Brain Tumor Segmentation Challenge 2019: Evaluation,'' University of Pennsylvania, 2019. Disponible sur : \url{https://www.med.upenn.edu/cbica/brats2019/evaluation.html}.
+
+\bibitem{wadhwa2019}
+A.~Wadhwa, A.~Bhardwaj, and V.~S. Verma, ``A Review on Brain Tumor Segmentation of MRI Images,'' \textit{Magnetic Resonance Imaging}, vol.~61, pp.~247--259, 2019. doi: 10.1016/j.mri.2019.05.043.
+
+\bibitem{havaei2017}
+M.~Havaei, A.~Davy, D.~Warde-Farley, A.~Biard, A.~Courville, Y.~Bengio, C.~Pal, P.-M. Jodoin, and H.~Larochelle, ``Brain Tumor Segmentation with Deep Neural Networks,'' \textit{Medical Image Analysis}, vol.~35, pp.~18--31, 2017. doi: 10.1016/j.media.2016.05.004.
+
+\bibitem{jiang2020}
+Z.~Jiang, C.~Ding, M.~Liu, and D.~Tao, ``Two-Stage Cascaded U-Net: 1st Place Solution to BraTS Challenge 2019 Segmentation Task,'' in \textit{Brainlesion: Glioma, Multiple Sclerosis, Stroke and Traumatic Brain Injuries}, LNCS, pp.~231--241, Springer, 2020. doi: 10.1007/978-3-030-46640-4\_22.
+
+\end{thebibliography}
+\endgroup
+
+\chapter*{Annexes}
+\addcontentsline{toc}{chapter}{Annexes}
+% À compléter : ajouter les annexes éventuelles (figures supplémentaires, extraits de code, etc.).
+
+\end{document}

@@ -1,0 +1,2 @@
+# Dépendances à préciser lors de la préparation de l'environnement du projet.
+# Aucune bibliothèque n'a été installée pendant la restructuration.

@@ -1,0 +1,40 @@
+{
+    "data_usage": {
+        "training": "Apprentissage des modèles",
+        "validation": "Sélection et ajustement des modèles",
+        "test": "Évaluation finale uniquement"
+    },
+    "models": [
+        "Decision Tree",
+        "Random Forest",
+        "U-Net 2D"
+    ],
+    "metrics": {
+        "primary": [
+            "Dice",
+            "IoU"
+        ],
+        "secondary": [
+            "Accuracy",
+            "Sensitivity"
+        ]
+    },
+    "regions": {
+        "WT": [
+            1,
+            2,
+            3
+        ],
+        "TC": [
+            1,
+            3
+        ],
+        "ET": [
+            3
+        ]
+    },
+    "evaluation_unit": "Patient",
+    "prediction_format": "Four-class segmentation mask",
+    "same_patient_splits_for_all_models": true,
+    "empty_region_convention": "Dice and IoU are set to 1 when both reference and prediction regions are empty."
+}

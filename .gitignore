@@ -9,3 +9,22 @@ Data_Brats/
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
+
+# Local data remains outside the tracked source tree.
+/BRATS2019_Project/processed_data/
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+/data/splits/*
+!/data/splits/README.md
+
+# Trained model binaries are local artifacts.
+/checkpoints/**/*.joblib
+/checkpoints/**/*.pkl
+/checkpoints/**/*.pt
+/checkpoints/**/*.pth
+/checkpoints/**/*.ckpt
+
+# Notebook-generated temporary checkpoints.
+/notebooks/.ipynb_checkpoints/

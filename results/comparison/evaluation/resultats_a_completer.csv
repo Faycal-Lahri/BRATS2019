@@ -1,0 +1,4 @@
+Modèle,Dice_WT,Dice_TC,Dice_ET,IoU_WT,IoU_TC,IoU_ET,Accuracy,Sensitivity_WT,Sensitivity_TC,Sensitivity_ET
+Decision Tree,,,,,,,,,,
+Random Forest,,,,,,,,,,
+U-Net 2D,,,,,,,,,,

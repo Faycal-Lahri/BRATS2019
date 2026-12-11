@@ -1,0 +1,55 @@
+{
+    "project": "Brain Tumor Segmentation - BraTS 2019",
+    "dataset": {
+        "name": "BraTS 2019",
+        "number_of_patients": 335,
+        "modalities": [
+            "T1",
+            "T1ce",
+            "T2",
+            "FLAIR"
+        ],
+        "input_channels": 4,
+        "original_labels": [
+            0,
+            1,
+            2,
+            4
+        ],
+        "remapped_labels": [
+            0,
+            1,
+            2,
+            3
+        ]
+    },
+    "data_split": {
+        "random_state": 42,
+        "split_unit": "patient",
+        "train_ratio": 0.7,
+        "validation_ratio": 0.15,
+        "test_ratio": 0.15,
+        "stratification": "HGG/LGG",
+        "number_train": 234,
+        "number_validation": 50,
+        "number_test": 51
+    },
+    "classical_machine_learning": {
+        "problem": "pixel-wise classification",
+        "models": [
+            "Decision Tree",
+            "Random Forest"
+        ],
+        "input_features": [
+            "T1 intensity",
+            "T1ce intensity",
+            "T2 intensity",
+            "FLAIR intensity"
+        ]
+    },
+    "deep_learning": {
+        "architecture": "U-Net 2D",
+        "input_channels": 4,
+        "output_classes": 4
+    }
+}
