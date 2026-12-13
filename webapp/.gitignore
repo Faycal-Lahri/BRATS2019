@@ -1,0 +1,13 @@
+# Local runtime files
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/node_modules/
+frontend/dist/
+**/*.log
+# Retain the legacy patient MRI screenshot locally, but never publish it.
+documentation/screenshots/segmentation.png

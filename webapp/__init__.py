@@ -1,0 +1,1 @@
+"""NeuroSeg web application package."""

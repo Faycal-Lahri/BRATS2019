@@ -1,0 +1,1 @@
+"""NeuroSeg Streamlit application."""
