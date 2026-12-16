@@ -9,6 +9,7 @@ Data_Brats/
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
+*.joblib
 
 # Local data remains outside the tracked source tree.
 /BRATS2019_Project/processed_data/
@@ -28,3 +29,15 @@ __pycache__/
 
 # Notebook-generated temporary checkpoints.
 /notebooks/.ipynb_checkpoints/
+
+# Local development environments and generated frontend assets.
+**/.venv/
+**/venv/
+node_modules/
+/frontend/dist/
+
+# Local environment variables and logs.
+.env
+.env.*
+!.env.example
+*.log

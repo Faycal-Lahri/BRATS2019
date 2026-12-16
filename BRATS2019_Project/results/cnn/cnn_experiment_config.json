@@ -1,0 +1,75 @@
+{
+  "experiment": "CNN 2D",
+  "dataset": "BraTS 2019",
+  "input_shape": [
+    240,
+    240,
+    4
+  ],
+  "modalities": [
+    "T1",
+    "T1ce",
+    "T2",
+    "FLAIR"
+  ],
+  "classes": {
+    "0": "Background",
+    "1": "NCR/NET",
+    "2": "ED",
+    "3": "ET"
+  },
+  "split_unit": "patient",
+  "split_sizes": {
+    "train_patients": 234,
+    "validation_patients": 50,
+    "test_patients": 51,
+    "train_slices": 32669,
+    "validation_slices": 6988
+  },
+  "architecture": {
+    "encoder_conv2d_layers": 2,
+    "max_pooling_layers": 2,
+    "conv2d_transpose_layers": 2,
+    "output_classes": 4,
+    "skip_connections": false
+  },
+  "training": {
+    "seed": 42,
+    "batch_size": 2,
+    "epochs_requested": 5,
+    "learning_rate": 0.0001,
+    "early_stopping_patience": 3,
+    "loss": "sparse categorical cross-entropy + foreground Dice loss",
+    "augmentation_train_only": true
+  },
+  "evaluation": {
+    "unit": "patient",
+    "regions": {
+      "WT": [
+        1,
+        2,
+        3
+      ],
+      "TC": [
+        1,
+        3
+      ],
+      "ET": [
+        3
+      ]
+    },
+    "metrics": [
+      "Accuracy",
+      "Dice_WT",
+      "Dice_TC",
+      "Dice_ET",
+      "IoU_WT",
+      "IoU_TC",
+      "IoU_ET",
+      "Sensitivity_WT",
+      "Sensitivity_TC",
+      "Sensitivity_ET"
+    ],
+    "hd95_computed": false
+  }
+}

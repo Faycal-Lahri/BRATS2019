@@ -1,0 +1,37 @@
+{
+  "model": "U-Net 2D",
+  "dataset": "BraTS 2019",
+  "input_shape": [
+    240,
+    240,
+    4
+  ],
+  "number_of_classes": 4,
+  "modalities": [
+    "T1",
+    "T1ce",
+    "T2",
+    "FLAIR"
+  ],
+  "labels": {
+    "0": "Background",
+    "1": "NCR/NET",
+    "2": "ED",
+    "3": "ET"
+  },
+  "split_unit": "patient",
+  "base_filters": 16,
+  "batch_size": 2,
+  "epochs": 5,
+  "learning_rate": 0.0001,
+  "early_stopping_patience": 4,
+  "dice_loss_weight": 1.0,
+  "optimizer": "Adam",
+  "train_patients": 234,
+  "validation_patients": 50,
+  "test_patients": 51,
+  "train_slices": 32669,
+  "validation_slices": 6988,
+  "test_slices": 7152,
+  "seed": 42
+}

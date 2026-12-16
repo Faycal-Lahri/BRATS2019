@@ -1,0 +1,24 @@
+{
+  "model": "U-Net 2D",
+  "training_epochs_completed": 5,
+  "training_time_seconds": 56589.86540389061,
+  "best_validation_loss": 0.8216294646263123,
+  "best_validation_epoch": 3,
+  "number_of_train_patients": 234,
+  "number_of_validation_patients": 50,
+  "number_of_test_patients": 51,
+  "metrics_test": {
+    "Accuracy": 0.9955997809723149,
+    "Dice_WT": 0.8409507418382606,
+    "Dice_TC": 0.7034404643608737,
+    "Dice_ET": 0.6418625251638108,
+    "IoU_WT": 0.7467311420301971,
+    "IoU_TC": 0.6050231330225315,
+    "IoU_ET": 0.5410238878184203,
+    "Sensitivity_WT": 0.8309766295594114,
+    "Sensitivity_TC": 0.6981219620842493,
+    "Sensitivity_ET": 0.7456727809594915
+  },
+  "model_path": "C:\\Users\\fayca\\Desktop\\BRATS2019\\checkpoints\\unet\\best_unet.keras",
+  "visualization_path": "C:\\Users\\fayca\\Desktop\\BRATS2019\\results\\unet\\unet_prediction_BraTS19_TMC_30014_1_slice_106.png"
+}

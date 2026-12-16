@@ -1,0 +1,80 @@
+{
+  "project": "BraTS 2019 Brain Tumor Segmentation",
+  "models": [
+    "CNN 2D",
+    "U-Net 2D"
+  ],
+  "test_patients": {
+    "cnn": 51,
+    "unet": 51,
+    "common": 51
+  },
+  "metrics": {
+    "Accuracy": {
+      "cnn_2d": 0.9938146822852602,
+      "unet_2d": 0.9955997809723148,
+      "absolute_improvement": 0.001785098687054676,
+      "relative_improvement_percent": 0.17962088092217268
+    },
+    "Dice_WT": {
+      "cnn_2d": 0.682231045855275,
+      "unet_2d": 0.8409507418382606,
+      "absolute_improvement": 0.15871969598298552,
+      "relative_improvement_percent": 23.264801117927355
+    },
+    "Dice_TC": {
+      "cnn_2d": 0.5430790301246804,
+      "unet_2d": 0.7034404643608737,
+      "absolute_improvement": 0.1603614342361933,
+      "relative_improvement_percent": 29.528194855797956
+    },
+    "Dice_ET": {
+      "cnn_2d": 0.4548230038766854,
+      "unet_2d": 0.6418625251638108,
+      "absolute_improvement": 0.18703952128712542,
+      "relative_improvement_percent": 41.12358427188015
+    },
+    "IoU_WT": {
+      "cnn_2d": 0.5489735954063062,
+      "unet_2d": 0.7467311420301971,
+      "absolute_improvement": 0.1977575466238909,
+      "relative_improvement_percent": 36.02314360448003
+    },
+    "IoU_TC": {
+      "cnn_2d": 0.4155478823456757,
+      "unet_2d": 0.6050231330225315,
+      "absolute_improvement": 0.18947525067685583,
+      "relative_improvement_percent": 45.596490495225254
+    },
+    "IoU_ET": {
+      "cnn_2d": 0.3456248589880222,
+      "unet_2d": 0.5410238878184203,
+      "absolute_improvement": 0.19539902883039806,
+      "relative_improvement_percent": 56.53500428253909
+    },
+    "Sensitivity_WT": {
+      "cnn_2d": 0.5671904656437101,
+      "unet_2d": 0.8309766295594114,
+      "absolute_improvement": 0.2637861639157013,
+      "relative_improvement_percent": 46.507510244610295
+    },
+    "Sensitivity_TC": {
+      "cnn_2d": 0.4775591557097603,
+      "unet_2d": 0.6981219620842493,
+      "absolute_improvement": 0.22056280637448894,
+      "relative_improvement_percent": 46.18544189498011
+    },
+    "Sensitivity_ET": {
+      "cnn_2d": 0.4127509388226163,
+      "unet_2d": 0.7456727809594915,
+      "absolute_improvement": 0.3329218421368752,
+      "relative_improvement_percent": 80.65925739297992
+    }
+  },
+  "outputs": {
+    "common_patients": "results/comparison/patients_communs.csv",
+    "global_metrics": "results/comparison/comparaison_metriques_globales.csv",
+    "patient_metrics": "results/comparison/comparaison_par_patient.csv",
+    "figures": "figures/chapitre6/"
+  }
+}
