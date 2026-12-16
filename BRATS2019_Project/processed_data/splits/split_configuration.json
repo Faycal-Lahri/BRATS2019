@@ -1,0 +1,12 @@
+{
+    "random_state": 42,
+    "train_ratio": 0.7,
+    "validation_ratio": 0.15,
+    "test_ratio": 0.15,
+    "stratification": "HGG/LGG",
+    "split_unit": "patient",
+    "number_of_patients": 335,
+    "number_train": 234,
+    "number_validation": 50,
+    "number_test": 51
+}

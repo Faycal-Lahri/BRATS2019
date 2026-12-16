@@ -2478,6 +2478,77 @@ button:active {
   transform: scale(0.98);
 }
 
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--small-shadow);
+}
+
+.metric-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.metric-sub {
+  font-size: 12.5px;
+  color: var(--subtle);
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%) !important;
+  border: 1px solid #dbeafe !important;
+  border-radius: 18px !important;
+  padding: 26px 30px !important;
+  margin-bottom: 18px !important;
+  box-shadow: 0 8px 30px rgba(37, 99, 235, 0.06);
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px 28px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.panel p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 8px 0 12px;
+}
+
+.panel code {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .two-col-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -2496,7 +2567,9 @@ button:active {
 .figure-card img {
   display: block;
   width: 100%;
-  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+  margin: 0 auto;
   border-radius: 8px;
 }
 

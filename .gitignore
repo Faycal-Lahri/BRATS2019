@@ -2,42 +2,28 @@
 archive.zip
 *.zip
 Data_Brats/
+BRATS2019_Project/processed_data/patients/
+*.npz
 *.nii
 *.nii.gz
+*.joblib
 
 # Jupyter & Python
 .ipynb_checkpoints/
 __pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc
-*.joblib
-
-# Local data remains outside the tracked source tree.
-/BRATS2019_Project/processed_data/
-/data/raw/*
-!/data/raw/README.md
-/data/processed/*
-!/data/processed/README.md
-/data/splits/*
-!/data/splits/README.md
-
-# Trained model binaries are local artifacts.
-/checkpoints/**/*.joblib
-/checkpoints/**/*.pkl
-/checkpoints/**/*.pt
-/checkpoints/**/*.pth
-/checkpoints/**/*.ckpt
-
-# Notebook-generated temporary checkpoints.
-/notebooks/.ipynb_checkpoints/
-
-# Local development environments and generated frontend assets.
-**/.venv/
-**/venv/
-node_modules/
-/frontend/dist/
-
-# Local environment variables and logs.
-.env
-.env.*
-!.env.example
+.venv/
+venv/
 *.log
+
+# Frontend & Secrets
+node_modules/
+.env
+.env.local
+
+# Système
+.DS_Store
+Thumbs.db

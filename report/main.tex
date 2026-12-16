@@ -4296,14 +4296,580 @@ Au regard des résultats obtenus dans le cadre de cette expérimentation, le U-N
 
 Le chapitre suivant sera consacré à la réalisation de l'interface permettant de présenter et d'exploiter les modèles développés dans le cadre de ce projet.
 
+
 % ================= CHAPITRE 7 =================
 \chapter{Interface de segmentation}
+
 \section{Cahier des charges}
+
+Après la réalisation des expériences et la comparaison des deux architectures de segmentation présentées dans les chapitres précédents, une interface applicative a été développée afin de rendre les résultats du projet accessibles et de permettre l'exécution des modèles entraînés.
+
+L'objectif de cette interface est de proposer un environnement simple permettant de présenter le projet BRATS2019, de consulter les informations relatives aux données et aux modèles, puis de lancer une segmentation sur un volume cérébral à l'aide du CNN 2D ou du U-Net 2D.
+
+L'application développée porte le nom de \textbf{NeuroSeg}. Elle constitue une interface expérimentale destinée à l'exploration et à la visualisation des résultats de segmentation. Elle ne représente pas un outil de diagnostic médical et ne doit pas être utilisée pour prendre des décisions cliniques.
+
+\subsection{Objectifs de l'application}
+
+La conception de l'application répond à plusieurs objectifs :
+
+\begin{itemize}
+    \item \textbf{Présenter le projet :} mettre à disposition une présentation claire du jeu de données BRATS2019, des étapes de prétraitement, des architectures étudiées et des résultats expérimentaux.
+    
+    \item \textbf{Exploiter les modèles entraînés :} permettre à l'utilisateur de sélectionner le modèle CNN 2D ou U-Net 2D et de lancer une inférence sans effectuer un nouvel entraînement.
+    
+    \item \textbf{Faciliter l'accès aux données :} proposer deux possibilités d'entrée, à savoir la sélection d'un patient déjà présent dans la cohorte prétraitée ou l'importation de volumes au format NIfTI.
+    
+    \item \textbf{Visualiser les résultats :} afficher les différentes modalités d'imagerie, le masque de référence lorsqu'il est disponible, la prédiction du modèle et une superposition de la segmentation sur l'image FLAIR.
+    
+    \item \textbf{Évaluer les prédictions :} calculer les métriques de segmentation lorsque le masque de référence est disponible, notamment Dice, IoU, Sensitivity et Accuracy pour les régions tumorales étudiées.
+\end{itemize}
+
+L'interface joue ainsi le rôle d'une couche applicative entre les modèles de deep learning développés et l'utilisateur. Elle permet de passer des résultats expérimentaux obtenus pendant l'entraînement à une utilisation interactive des modèles sur des volumes cérébraux.
+
+\subsection{Utilisateurs cibles}
+
+L'application est principalement destinée aux utilisateurs ayant un intérêt académique ou scientifique dans le domaine de la segmentation des tumeurs cérébrales :
+
+\begin{itemize}
+    \item les étudiants souhaitant comprendre le fonctionnement d'un système de segmentation basé sur le deep learning ;
+    \item les enseignants et encadrants souhaitant consulter les résultats du projet ;
+    \item les chercheurs souhaitant explorer les prédictions produites par les architectures étudiées ;
+    \item les développeurs souhaitant examiner l'intégration de modèles de segmentation dans une application web.
+\end{itemize}
+
+L'application est conçue pour un usage local et expérimental. Elle ne dispose pas d'une validation clinique et ses prédictions ne peuvent pas remplacer l'interprétation d'un professionnel de santé.
+
+\subsection{Exigences fonctionnelles}
+
+Les principales fonctionnalités attendues sont présentées dans le tableau suivant.
+
+\begin{table}[htbp]
+\centering
+\caption{Exigences fonctionnelles de l'application NeuroSeg}
+\label{tab:exigences_fonctionnelles}
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+\textbf{Fonctionnalité} & \textbf{Description} \\
+\hline
+Présentation du projet & Présenter le jeu de données, le prétraitement, les modèles et les résultats expérimentaux. \\
+\hline
+Consultation des patients & Afficher les patients disponibles dans la cohorte prétraitée et leurs informations principales. \\
+\hline
+Importation des données & Permettre l'importation de quatre volumes NIfTI correspondant aux modalités T1, T1ce, T2 et FLAIR. \\
+\hline
+Sélection du modèle & Permettre de choisir entre le CNN 2D et le U-Net 2D. \\
+\hline
+Lancement de l'inférence & Exécuter la segmentation du volume sélectionné à l'aide du modèle choisi. \\
+\hline
+Navigation dans les coupes & Permettre de parcourir les coupes axiales du volume traité. \\
+\hline
+Visualisation & Afficher les modalités, le masque de référence disponible, la prédiction et la superposition FLAIR. \\
+\hline
+Évaluation & Calculer les métriques de segmentation lorsque les annotations de référence sont disponibles. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Exigences non fonctionnelles}
+
+En complément des fonctionnalités principales, plusieurs exigences techniques et qualitatives ont été prises en considération :
+
+\begin{itemize}
+    \item \textbf{Modularité :} séparer clairement l'interface utilisateur, les services applicatifs et les opérations liées aux modèles.
+    
+    \item \textbf{Communication :} utiliser une API REST pour assurer les échanges entre le frontend et le backend.
+    
+    \item \textbf{Traitement local :} exécuter les opérations de traitement et d'inférence localement, sans nécessiter l'envoi des volumes vers un service distant.
+    
+    \item \textbf{Lisibilité :} proposer une interface claire, organisée et facile à parcourir.
+    
+    \item \textbf{Gestion des erreurs :} prendre en charge les situations dans lesquelles une ressource est indisponible ou une opération d'inférence échoue.
+    
+    \item \textbf{Suivi des traitements :} informer l'utilisateur de l'état d'avancement d'une opération de segmentation.
+\end{itemize}
+
+Ces exigences ont orienté les choix technologiques et l'organisation générale de l'application.
+
 \section{Architecture de l'application}
+
+\subsection{Vue d'ensemble}
+
+L'application NeuroSeg repose sur une architecture composée de deux parties principales : un frontend chargé de l'interaction avec l'utilisateur et un backend responsable du traitement des données, de la gestion des modèles et de l'exécution des opérations de segmentation.
+
+Cette séparation permet de distinguer les responsabilités de chaque partie et de faciliter la maintenance et l'évolution de l'application.
+
+Le frontend a été développé avec \textbf{React}, \textbf{TypeScript} et \textbf{Vite}. Il constitue la partie visible de l'application et permet à l'utilisateur de naviguer entre les pages, de sélectionner les données et les modèles, puis de consulter les résultats.
+
+Le backend repose sur \textbf{FastAPI}, un framework Python utilisé pour exposer les fonctionnalités du système sous forme de services accessibles à travers une API REST. Il assure notamment la lecture des données, le chargement des modèles, l'inférence et la préparation des résultats destinés à l'affichage.
+
+Les deux parties communiquent à travers des requêtes HTTP. Les informations structurées sont échangées au format JSON, tandis que les visualisations sont fournies sous forme d'images PNG.
+
+\subsection{Architecture du frontend}
+
+Le frontend est développé avec React et TypeScript. Vite est utilisé comme outil de développement et de construction de l'application.
+
+Son organisation repose principalement sur les éléments suivants :
+
+\begin{itemize}
+    \item \textbf{main.tsx :} point d'entrée de l'application React ;
+    \item \textbf{App.tsx :} composant principal qui organise l'application et sa navigation ;
+    \item \textbf{pages :} contient les pages principales, notamment la page d'accueil et la page de segmentation ;
+    \item \textbf{components :} regroupe les composants réutilisables, comme la navigation et l'affichage des comparaisons de métriques ;
+    \item \textbf{api/client.ts :} centralise les échanges avec les différents endpoints du backend ;
+    \item \textbf{types :} regroupe les définitions TypeScript utilisées pour structurer les données échangées ;
+    \item \textbf{styles :} contient les règles de présentation de l'interface.
+\end{itemize}
+
+Cette organisation permet de séparer les composants visuels, les pages et la communication avec le backend. Elle facilite également l'ajout de nouvelles fonctionnalités sans devoir modifier l'ensemble de l'application.
+
+\subsection{Architecture du backend}
+
+Le backend est développé en Python avec FastAPI. Il constitue la partie responsable de la logique applicative et de l'exécution des opérations liées à la segmentation.
+
+Son organisation est structurée autour de plusieurs modules :
+
+\begin{itemize}
+    \item \textbf{main.py :} initialise l'application FastAPI et configure les principaux éléments nécessaires à son fonctionnement ;
+    
+    \item \textbf{settings.py :} centralise la configuration de l'application, notamment les chemins vers les ressources du projet et les paramètres liés aux fichiers importés ;
+    
+    \item \textbf{schemas.py :} définit les structures des données utilisées pour les requêtes et les réponses de l'API ;
+    
+    \item \textbf{api/v1/routes :} regroupe les routes permettant d'accéder aux fonctionnalités de l'application ;
+    
+    \item \textbf{services :} contient les services responsables de la consultation du catalogue, de la gestion des traitements et de la préparation des visualisations ;
+    
+    \item \textbf{core :} regroupe les modules techniques liés au prétraitement, au chargement des modèles, à l'inférence, au calcul des métriques et au post-traitement.
+\end{itemize}
+
+La séparation entre les routes, les services et les modules de traitement permet de limiter les dépendances entre les différentes responsabilités du backend.
+
+\subsection{Communication entre le frontend et le backend}
+
+La communication entre les deux parties est assurée par une API REST exposée par FastAPI.
+
+Lorsqu'un utilisateur effectue une action dans l'interface, le frontend envoie une requête HTTP vers l'endpoint correspondant. Le backend reçoit cette requête, exécute le traitement nécessaire et retourne une réponse adaptée.
+
+Les données descriptives, les informations sur les patients, les modèles et les métriques sont transmises sous forme de données JSON. Les images nécessaires à la visualisation des modalités et des segmentations sont retournées sous forme de fichiers PNG.
+
+Cette organisation évite de placer les opérations de traitement des volumes et de chargement des modèles directement dans le navigateur. Le frontend se concentre donc sur l'affichage et l'interaction, tandis que le backend prend en charge les calculs.
+
+\subsection{Architecture générale des échanges}
+
+Le fonctionnement global peut être résumé par les étapes suivantes :
+
+\begin{enumerate}
+    \item L'utilisateur accède à l'application depuis son navigateur.
+    \item Le frontend React affiche les pages et récupère les informations nécessaires auprès du backend.
+    \item FastAPI reçoit les requêtes et fait appel aux services applicatifs correspondants.
+    \item Les services accèdent aux données prétraitées, aux résultats expérimentaux et aux checkpoints des modèles.
+    \item En cas de segmentation, le module d'inférence charge le modèle sélectionné et effectue les prédictions sur le volume.
+    \item Le backend prépare les métriques et les images de visualisation.
+    \item Le frontend récupère les résultats et les présente à l'utilisateur.
+\end{enumerate}
+
+Cette architecture permet de conserver une séparation claire entre la présentation, la logique applicative et les opérations de deep learning.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{architecture_neuroseg.png}
+    \caption{Architecture générale de l'application NeuroSeg}
+    \label{fig:architecture_neuroseg}
+\end{figure}
+
 \section{Implémentation}
+
+\subsection{Technologies utilisées}
+
+Le développement de NeuroSeg s'appuie sur plusieurs technologies complémentaires. Le tableau suivant présente les principales technologies utilisées et leur rôle dans l'application.
+
+\begin{table}[htbp]
+\centering
+\caption{Technologies utilisées pour le développement de NeuroSeg}
+\label{tab:technologies_neuroseg}
+\begin{tabular}{|p{3.5cm}|p{9.5cm}|}
+\hline
+\textbf{Technologie} & \textbf{Rôle dans l'application} \\
+\hline
+React 19 & Construction de l'interface utilisateur à partir de composants. \\
+\hline
+TypeScript & Structuration et vérification des types de données côté frontend. \\
+\hline
+Vite 7 & Environnement de développement et outil de construction du frontend. \\
+\hline
+FastAPI & Développement du backend et exposition des services REST. \\
+\hline
+Python & Implémentation des traitements et de la logique applicative côté serveur. \\
+\hline
+TensorFlow / Keras & Chargement des modèles entraînés et exécution des prédictions. \\
+\hline
+NumPy & Manipulation des tableaux numériques et des volumes prétraités. \\
+\hline
+NiBabel & Lecture des volumes d'imagerie médicale au format NIfTI. \\
+\hline
+Pillow & Préparation des images destinées à la visualisation dans l'interface. \\
+\hline
+\end{tabular}
+\end{table}
+
+Le choix de ces technologies permet de réutiliser les modèles et les traitements développés dans la partie expérimentale du projet, tout en proposant une interface web indépendante de l'environnement d'entraînement.
+
+\subsection{Organisation des données et des modèles}
+
+L'application exploite les ressources produites pendant la réalisation du projet BRATS2019. Elle utilise notamment les données prétraitées, les fichiers de configuration, les résultats expérimentaux et les checkpoints des deux modèles retenus.
+
+Les modèles utilisés sont les suivants :
+
+\begin{itemize}
+    \item \textbf{CNN 2D :} checkpoint enregistré dans le fichier \texttt{best\_cnn.keras} ;
+    \item \textbf{U-Net 2D :} checkpoint enregistré dans le fichier \texttt{best\_unet.keras}.
+\end{itemize}
+
+Ces fichiers correspondent aux modèles entraînés et sauvegardés au cours de la phase expérimentale. L'application les charge directement pour effectuer les prédictions. Elle ne relance donc pas la phase d'entraînement.
+
+Le chargement est assuré par le module \texttt{model\_loader.py}, qui utilise la fonction \texttt{tf.keras.models.load\_model} avec le paramètre \texttt{compile=False}. Cette configuration permet de charger les modèles pour leur utilisation en inférence, sans nécessiter la configuration de leur processus d'entraînement.
+
+Les chemins vers les ressources du projet sont centralisés dans la configuration du backend. Cette organisation facilite la localisation des données et des checkpoints.
+
+\subsection{Préparation des données en entrée}
+
+L'application propose deux modes d'accès aux données.
+
+\subsubsection{Utilisation d'un patient de la cohorte}
+
+Le premier mode consiste à sélectionner un patient déjà présent dans la cohorte prétraitée du projet.
+
+Le backend dispose d'un catalogue contenant les informations des 335 patients. Chaque patient est associé à des informations permettant notamment d'identifier son groupe et son ensemble d'appartenance : entraînement, validation ou test.
+
+Les données prétraitées sont stockées sous forme de fichiers NPZ. Ces fichiers contiennent les informations numériques nécessaires à l'exécution des modèles, notamment les quatre modalités d'imagerie organisées dans un même tableau.
+
+Le volume d'entrée suit la structure suivante :
+
+\[
+X \in \mathbb{R}^{Z \times 240 \times 240 \times 4}
+\]
+
+où :
+
+\begin{itemize}
+    \item \(Z\) représente le nombre de coupes axiales disponibles pour le patient ;
+    \item \(240 \times 240\) représente la dimension spatiale de chaque coupe ;
+    \item \(4\) correspond aux quatre modalités : T1, T1ce, T2 et FLAIR.
+\end{itemize}
+
+Le masque de référence est également disponible pour les patients issus de la cohorte lorsque les annotations correspondantes sont présentes.
+
+\subsubsection{Importation de volumes NIfTI}
+
+Le deuxième mode permet d'importer des volumes d'imagerie médicale au format NIfTI.
+
+L'utilisateur doit fournir les quatre modalités correspondant au même patient : T1, T1ce, T2 et FLAIR. Le backend utilise la bibliothèque NiBabel pour lire les fichiers et récupérer leurs données numériques.
+
+Les volumes importés sont ensuite préparés pour être compatibles avec les modèles. Le prétraitement comprend notamment la normalisation Z-score appliquée aux valeurs non nulles des modalités.
+
+Cette étape est importante, car les modèles ont été entraînés sur des données normalisées. Les données fournies lors de l'inférence doivent donc respecter une organisation et une préparation compatibles avec celles utilisées pendant l'entraînement.
+
+Dans le cas d'un import NIfTI sans masque de référence, l'application peut produire une prédiction, mais elle ne dispose pas des annotations nécessaires pour calculer les métriques de comparaison avec une vérité terrain.
+
+\subsection{Intégration des modèles de segmentation}
+
+L'application intègre les deux architectures étudiées dans la partie expérimentale : le CNN 2D et le U-Net 2D.
+
+Les deux modèles reçoivent le même type de données en entrée et produisent une sortie de même dimension spatiale.
+
+\begin{table}[htbp]
+\centering
+\caption{Caractéristiques des modèles intégrés dans NeuroSeg}
+\label{tab:modeles_neuroseg}
+\begin{tabular}{|p{3cm}|p{4cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Modèle} & \textbf{Checkpoint} & \textbf{Entrée} & \textbf{Sortie} \\
+\hline
+CNN 2D & \texttt{best\_cnn.keras} & \(240 \times 240 \times 4\) & \(240 \times 240 \times 4\) \\
+\hline
+U-Net 2D & \texttt{best\_unet.keras} & \(240 \times 240 \times 4\) & \(240 \times 240 \times 4\) \\
+\hline
+\end{tabular}
+\end{table}
+
+La dernière dimension de la sortie correspond aux quatre classes de segmentation utilisées dans le projet :
+
+\begin{itemize}
+    \item classe 0 : arrière-plan ;
+    \item classe 1 : NCR/NET ;
+    \item classe 2 : œdème (ED) ;
+    \item classe 3 : tumeur rehaussée (ET).
+\end{itemize}
+
+Les modèles sont chargés à partir de leurs checkpoints respectifs. Le choix effectué par l'utilisateur détermine le modèle qui sera utilisé pour traiter le volume.
+
+\subsection{Déroulement de l'inférence}
+
+Le processus de segmentation est centralisé dans le module \texttt{inference.py}, notamment à travers la fonction \texttt{predict\_volume}.
+
+Le traitement s'effectue selon plusieurs étapes.
+
+\begin{enumerate}
+    \item \textbf{Récupération du volume :} le backend récupère les données du patient sélectionné dans la cohorte ou les volumes NIfTI importés.
+    
+    \item \textbf{Validation des données :} les dimensions et l'organisation du volume sont vérifiées afin de garantir leur compatibilité avec les modèles.
+    
+    \item \textbf{Sélection du modèle :} le système identifie le checkpoint correspondant au modèle choisi par l'utilisateur.
+    
+    \item \textbf{Chargement du modèle :} le modèle est chargé à partir du fichier Keras sauvegardé.
+    
+    \item \textbf{Prédiction :} les coupes sont transmises au modèle par mini-lots, avec une taille de lot fixée à 2. L'inférence est exécutée avec \texttt{training=False}.
+    
+    \item \textbf{Obtention des classes :} la fonction \texttt{argmax} est appliquée sur la dernière dimension de la sortie afin d'attribuer à chaque pixel la classe ayant la valeur prédite la plus élevée.
+    
+    \item \textbf{Construction du masque :} les prédictions sont regroupées dans un masque volumique de type \texttt{uint8}, de dimension \(Z \times 240 \times 240\), contenant les classes 0, 1, 2 et 3.
+    
+    \item \textbf{Préparation des résultats :} le backend calcule les métriques lorsque le masque de référence est disponible et prépare les images nécessaires à la visualisation.
+\end{enumerate}
+
+Ainsi, le système applique le modèle sélectionné aux différentes coupes du volume et reconstitue une prédiction volumique exploitable dans l'interface.
+
+\subsection{Calcul des métriques}
+
+Lorsque le masque de référence est disponible, l'application calcule les métriques permettant d'évaluer la qualité de la segmentation produite.
+
+Les évaluations sont effectuées sur les trois régions tumorales utilisées dans le projet :
+
+\begin{itemize}
+    \item \textbf{Whole Tumor (WT) :} regroupe les classes 1, 2 et 3 ;
+    \item \textbf{Tumor Core (TC) :} regroupe les classes 1 et 3 ;
+    \item \textbf{Enhancing Tumor (ET) :} correspond à la classe 3.
+\end{itemize}
+
+Les métriques utilisées sont les suivantes :
+
+\begin{itemize}
+    \item \textbf{Dice :} mesure le degré de recouvrement entre la segmentation prédite et le masque de référence.
+    
+    \item \textbf{Intersection over Union (IoU) :} mesure le rapport entre l'intersection des deux régions et leur union.
+    
+    \item \textbf{Sensitivity :} mesure la proportion des pixels appartenant à la région de référence qui ont été correctement identifiés.
+    
+    \item \textbf{Accuracy :} mesure la proportion de prédictions correctes par rapport à l'ensemble des pixels évalués.
+\end{itemize}
+
+Ces métriques permettent de présenter une évaluation quantitative de la prédiction pour chacune des régions considérées.
+
+Il est important de distinguer les résultats globaux de l'expérimentation, présentés dans le chapitre précédent, des métriques calculées pour un patient particulier dans l'interface. Les premières reposent sur l'ensemble de test, tandis que les secondes décrivent le résultat obtenu pour le volume traité, lorsque sa vérité terrain est disponible.
+
+En l'absence de masque de référence, l'application conserve la possibilité de produire et de visualiser une segmentation, mais ne peut pas calculer ces métriques de comparaison.
+
+\subsection{Routes de l'API}
+
+Les fonctionnalités du backend sont accessibles à travers plusieurs endpoints regroupés sous le préfixe \texttt{/api/v1}.
+
+Le tableau suivant présente les principales routes implémentées.
+
+\begin{table}[htbp]
+\centering
+\caption{Principales routes de l'API NeuroSeg}
+\label{tab:api_neuroseg}
+\begin{tabular}{|p{3cm}|p{5cm}|p{6cm}|}
+\hline
+\textbf{Méthode} & \textbf{Route} & \textbf{Rôle} \\
+\hline
+GET & \texttt{/health} & Vérifier l'état de l'API, du catalogue et des checkpoints. \\
+\hline
+GET & \texttt{/models} & Récupérer la liste des modèles disponibles. \\
+\hline
+GET & \texttt{/patients} & Récupérer la liste des patients prétraités. \\
+\hline
+GET & \texttt{/patients/\{patient\_id\}} & Consulter les informations d'un patient. \\
+\hline
+GET & \texttt{/patients/\{patient\_id\}/slices/\{slice\_index\}} & Récupérer les images des modalités et le masque de référence d'une coupe. \\
+\hline
+GET & \texttt{/comparison} & Récupérer les métriques comparatives des modèles sur le jeu de test. \\
+\hline
+POST & \texttt{/segmentations} & Créer et lancer un traitement de segmentation. \\
+\hline
+GET & \texttt{/segmentations/\{job\_id\}} & Consulter l'état d'avancement d'un traitement. \\
+\hline
+GET & \texttt{/segmentations/\{job\_id\}/slices/\{slice\_index\}} & Récupérer les images de prédiction et de superposition FLAIR. \\
+\hline
+\end{tabular}
+\end{table}
+
+La création d'une segmentation est réalisée à travers une requête POST. Le backend crée alors un identifiant de traitement permettant de suivre l'opération indépendamment de la requête initiale.
+
+Le frontend interroge ensuite l'endpoint associé à cet identifiant afin de récupérer l'état du traitement. Les différents états possibles sont :
+
+\begin{itemize}
+    \item \texttt{queued} : le traitement est en attente ;
+    \item \texttt{running} : le traitement est en cours d'exécution ;
+    \item \texttt{succeeded} : le traitement a été terminé avec succès ;
+    \item \texttt{failed} : le traitement a échoué.
+\end{itemize}
+
+Cette gestion asynchrone permet à l'utilisateur de suivre l'exécution de l'inférence sans bloquer l'ensemble de l'interface.
+
 \section{Démonstration}
+
+L'application NeuroSeg est organisée autour de deux pages principales : une page d'accueil et une page dédiée à la segmentation.
+
+\subsection{Page d'accueil}
+
+La page d'accueil constitue le point d'entrée de l'application. Elle permet à l'utilisateur de découvrir le projet et de consulter les principales informations scientifiques et techniques relatives à sa réalisation.
+
+Elle présente notamment :
+
+\begin{itemize}
+    \item une introduction au projet BRATS2019 et à son objectif ;
+    \item une présentation du jeu de données et de ses modalités d'imagerie ;
+    \item les principales étapes de prétraitement ;
+    \item la répartition des patients entre les ensembles d'entraînement, de validation et de test ;
+    \item une présentation des architectures CNN 2D et U-Net 2D ;
+    \item des informations relatives à l'entraînement des modèles ;
+    \item les résultats expérimentaux et leur comparaison ;
+    \item les principales limites du travail réalisé.
+\end{itemize}
+
+Les résultats comparatifs sont également présentés à travers des tableaux et des représentations graphiques. Un composant dédié permet de consulter les métriques des deux architectures et de mettre en évidence leurs différences.
+
+La page d'accueil joue donc un double rôle : elle présente le contexte scientifique du projet et permet d'accéder rapidement à ses fonctionnalités principales.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{accueil_neuroseg.png}
+    \caption{Page d'accueil de l'application NeuroSeg}
+    \label{fig:accueil_neuroseg}
+\end{figure}
+
+\subsection{Page de segmentation}
+
+La page de segmentation constitue la fonctionnalité principale de l'application. Elle permet de préparer une opération d'inférence et de visualiser les résultats obtenus.
+
+L'utilisateur commence par choisir la source des données. Deux possibilités sont proposées :
+
+\begin{itemize}
+    \item sélectionner un patient déjà présent dans la cohorte prétraitée ;
+    \item importer les quatre volumes NIfTI correspondant aux modalités T1, T1ce, T2 et FLAIR.
+\end{itemize}
+
+Après la sélection des données, l'utilisateur choisit l'architecture à utiliser : CNN 2D ou U-Net 2D.
+
+Il peut ensuite lancer le traitement. L'interface transmet les informations nécessaires au backend, qui crée un traitement de segmentation et exécute les opérations d'inférence.
+
+Pendant cette opération, le frontend suit l'état du traitement grâce aux requêtes de consultation périodiques adressées à l'API.
+
+Une fois l'opération terminée, les résultats deviennent accessibles dans la même page.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{segmentation_selection.png}
+    \caption{Page de segmentation : sélection des données et du modèle}
+    \label{fig:segmentation_selection}
+\end{figure}
+
+\subsection{Visualisation des résultats}
+
+Après l'exécution de l'inférence, l'application permet de consulter les résultats sous forme de visualisations bidimensionnelles.
+
+L'utilisateur peut naviguer entre les différentes coupes axiales du volume à l'aide d'un sélecteur de coupe. Cette navigation permet d'examiner la segmentation à différentes positions du cerveau.
+
+Pour une coupe donnée, l'application peut afficher les éléments suivants :
+
+\begin{itemize}
+    \item les images des quatre modalités : T1, T1ce, T2 et FLAIR ;
+    \item le masque de référence, lorsque celui-ci est disponible ;
+    \item le masque prédit par le modèle sélectionné ;
+    \item une superposition de la segmentation sur l'image FLAIR.
+\end{itemize}
+
+La superposition permet de visualiser plus facilement la localisation des régions segmentées par rapport à l'image médicale originale.
+
+La possibilité de consulter les différentes modalités est également importante, car chacune apporte des informations complémentaires sur les structures cérébrales et les régions tumorales.
+
+Lorsque le masque de référence est disponible, l'utilisateur peut également consulter les métriques calculées pour le patient traité. Ces informations permettent d'associer une représentation visuelle à une évaluation quantitative.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{segmentation_resultat.png}
+    \caption{Visualisation des modalités, du masque de référence et de la prédiction}
+    \label{fig:segmentation_resultat}
+\end{figure}
+
+\subsection{Consultation des résultats comparatifs}
+
+En complément de la segmentation individuelle, la page d'accueil permet de consulter les résultats comparatifs obtenus pendant les expérimentations.
+
+Ces résultats reposent sur les 51 patients de l'ensemble de test utilisé dans le chapitre précédent. Ils permettent de comparer les performances du CNN 2D et du U-Net 2D à partir des métriques retenues dans le projet.
+
+La comparaison porte notamment sur :
+
+\begin{itemize}
+    \item le coefficient Dice ;
+    \item l'Intersection over Union ;
+    \item la Sensitivity ;
+    \item l'Accuracy.
+\end{itemize}
+
+Cette fonctionnalité permet de retrouver dans l'application une synthèse des résultats expérimentaux, sans devoir consulter directement les fichiers de résultats générés pendant l'entraînement et l'évaluation.
+
+Il convient toutefois de distinguer cette comparaison globale des métriques affichées après une segmentation individuelle : les résultats comparatifs décrivent l'évaluation sur l'ensemble de test, tandis que les métriques individuelles concernent le patient actuellement traité.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{comparaison_modeles.png}
+    \caption{Comparaison des performances du CNN 2D et du U-Net 2D dans NeuroSeg}
+    \label{fig:comparaison_neuroseg}
+\end{figure}
+
 \section{Limites et améliorations possibles}
+
+Malgré les fonctionnalités mises en place, l'application NeuroSeg présente certaines limites techniques et fonctionnelles. Ces limites constituent également des pistes d'amélioration pour une évolution future du projet.
+
+\subsection{Limites actuelles}
+
+\begin{itemize}
+    \item \textbf{Exécution locale :} l'application est conçue pour fonctionner dans un environnement local. Son utilisation nécessite donc la configuration préalable du frontend, du backend et des ressources du projet.
+    
+    \item \textbf{Accélération matérielle :} l'exécution de l'inférence dépend des ressources matérielles disponibles. Dans l'environnement testé, le traitement est effectué sur CPU, sans accélération GPU exploitée par TensorFlow.
+    
+    \item \textbf{Gestion des traitements :} le backend conserve un nombre limité de traitements en mémoire. La configuration actuelle limite cette rétention à deux traitements, ce qui ne correspond pas à une solution destinée à gérer simultanément un grand nombre d'utilisateurs.
+    
+    \item \textbf{Exportation des résultats :} l'interface ne propose pas encore de fonctionnalité directe permettant de télécharger le masque de segmentation au format NIfTI.
+    
+    \item \textbf{Visualisation :} les résultats sont principalement présentés sous forme de coupes bidimensionnelles. Une exploration volumique tridimensionnelle n'est pas encore intégrée.
+    
+    \item \textbf{Validation clinique :} les modèles et l'application ont été développés dans un cadre académique et expérimental. Ils ne disposent pas d'une validation clinique permettant une utilisation diagnostique.
+\end{itemize}
+
+\subsection{Améliorations envisageables}
+
+Plusieurs évolutions pourraient être envisagées afin d'améliorer les performances, l'ergonomie et les possibilités d'utilisation de l'application.
+
+\begin{itemize}
+    \item \textbf{Accélération GPU :} intégrer une configuration matérielle permettant d'exploiter un GPU compatible afin de réduire le temps nécessaire à l'inférence sur les volumes.
+    
+    \item \textbf{Exportation des segmentations :} ajouter une fonctionnalité permettant de sauvegarder les masques prédits au format NIfTI, tout en conservant les informations spatiales nécessaires à leur exploitation.
+    
+    \item \textbf{Visualisation tridimensionnelle :} intégrer des outils de visualisation 3D pour explorer les régions tumorales dans l'ensemble du volume cérébral.
+    
+    \item \textbf{Gestion avancée des traitements :} mettre en place une file d'attente plus complète afin de gérer plusieurs demandes de segmentation et d'améliorer la gestion des ressources.
+    
+    \item \textbf{Sécurisation de l'application :} ajouter un système d'authentification et de gestion des utilisateurs si l'application devait être déployée dans un environnement partagé.
+    
+    \item \textbf{Amélioration de l'évaluation :} enrichir les outils de comparaison et de visualisation des métriques afin de faciliter l'analyse des résultats sur plusieurs patients.
+\end{itemize}
+
+Ces améliorations permettraient de faire évoluer NeuroSeg d'une application expérimentale locale vers une plateforme plus complète de visualisation et d'analyse des segmentations cérébrales.
+
 \section{Conclusion du chapitre}
+
+Ce chapitre a présenté la conception et l'implémentation de l'application NeuroSeg, développée afin de rendre les modèles de segmentation du projet BRATS2019 accessibles à travers une interface web.
+
+L'architecture adoptée repose sur une séparation entre un frontend développé avec React et TypeScript et un backend développé avec FastAPI. Cette organisation permet de distinguer les opérations d'interaction avec l'utilisateur des traitements liés aux données médicales et aux modèles de deep learning.
+
+L'application intègre les deux architectures étudiées dans ce travail, à savoir le CNN 2D et le U-Net 2D. Elle permet de sélectionner un patient de la cohorte ou d'importer des volumes NIfTI, de lancer une inférence, de parcourir les coupes axiales et de visualiser les segmentations obtenues.
+
+Elle propose également une présentation des données, des étapes de prétraitement et des résultats expérimentaux, ainsi qu'une consultation des métriques lorsque les masques de référence sont disponibles.
+
+La réalisation de cette interface constitue ainsi une étape complémentaire au travail expérimental. Elle permet de mettre en pratique les modèles entraînés et de présenter leurs résultats dans un environnement interactif, tout en conservant le caractère académique et expérimental du projet.
 
 % ================= FIN =================
 \chapter*{Conclusion générale et perspectives}

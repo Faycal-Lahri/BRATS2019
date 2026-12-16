@@ -1,128 +1,168 @@
-# Segmentation de tumeurs cérébrales sur IRM (BraTS 2019)
+# BRATS2019 – Brain Tumor Segmentation Using 2D Deep Learning Models
 
-Projet académique de segmentation automatique des sous-régions de gliomes cérébraux à partir d'IRM multimodales (**T1**, **T1ce**, **T2**, **FLAIR**) sur le jeu de données **BraTS 2019**, comparant des approches de **Deep Learning** (**CNN 2D** et **U-Net 2D**) et incluant une interface web complète (**FastAPI + React/TypeScript**).
-
----
-
-## 1. Objectif scientifique
-
-La délimitation manuelle des tumeurs cérébrales sur IRM est longue et sujette à la variabilité inter-observateur. Ce projet vise à :
-- automatiser la segmentation multiclasse pixel par pixel des gliomes (`Fond`, `NCR/NET`, `ED`, `ET`) ;
-- évaluer les performances sur les trois régions cliniques officielles du challenge BraTS : **WT** (*Whole Tumor*), **TC** (*Tumor Core*) et **ET** (*Enhancing Tumor*) ;
-- comparer rigoureusement un **CNN 2D** de référence et une architecture **U-Net 2D** sur les mêmes 51 patients de test ;
-- fournir une application web interactive permettant de charger des volumes IRM et de visualiser les segmentations prédites.
+**NeuroSeg** is an academic research and engineering project for automated multi-class brain tumor segmentation on multimodal MRI (**T1**, **T1ce**, **T2**, **FLAIR**) using the **MICCAI BraTS 2019** dataset, comparing a baseline **2D CNN** against a **2D U-Net** and providing a full-stack web application (**FastAPI + React/TypeScript**).
 
 ---
 
-## 2. Dataset BraTS 2019 & modalités IRM
+## 1. Overview
 
-Le jeu de données utilisé provient du challenge **MICCAI BraTS 2019** et contient **335 patients** annotés :
-- **259 HGG** (*High-Grade Glioma*)
-- **76 LGG** (*Low-Grade Glioma*)
-
-Chaque patient dispose de **4 modalités IRM** recalées (`240 × 240 × 155` voxels, résolution `1 × 1 × 1 mm³`) et d'un masque de segmentation de référence :
-- **T1** : anatomie générale du cerveau ;
-- **T1ce** : T1 avec produit de contraste (met en évidence la tumeur active / rehaussée **ET**) ;
-- **T2** : tissus riches en eau et œdème ;
-- **FLAIR** : suppression du signal du liquide cérébrospinal (met en évidence l'œdème péritumoral **ED**).
-
-![Modalités IRM BraTS 2019](report/figures/chapitre%201/irm_sequences.png)
-
-![Régions d'évaluation WT, TC, ET](report/figures/chapitre%201/brats_regions.png)
+Manual delineation of brain gliomas on MRI is time-consuming and subject to inter-observer variability. This project:
+- Implements a reproducible preprocessing, patient-level splitting, training, and evaluation pipeline on **BraTS 2019**.
+- Compares **2D CNN** (without skip connections) and **2D U-Net** (encoder-decoder with skip connections) on the exact same **51 test patients**.
+- Delivers **NeuroSeg**, an interactive web interface to inspect cohort metrics and run local inference on preprocessed `.npz` patients or uploaded NIfTI volumes.
 
 ---
 
-## 3. Pipeline complet
+## 2. Main Features
 
-1. **Extraction & vérification** (`00_extract_brats_archive.ipynb`, `01_data_exploration.ipynb`) : contrôle des 335 patients, 0 fichier manquant, dimensions uniformes `(240, 240, 155)`.
-2. **Prétraitement** (`02_preprocessing.ipynb`) : normalisation Z-score sur les voxels non nuls par modalité, suppression des coupes axiales vides (46 809 coupes conservées, moyenne 139,73 coupes/patient), remappage des labels `4 -> 3` (`0: Fond`, `1: NCR/NET`, `2: ED`, `3: ET`), sauvegarde compressée `.npz` (`float16`/`uint8`).
-3. **Découpage stratifié par patient** (`03_patient_split.ipynb`) : `234` entraînement (69,85 %) / `50` validation (14,93 %) / `51` test (15,22 %), stratifié HGG/LGG, **0 fuite de données** entre ensembles.
-4. **Protocole d'évaluation** (`04_evaluation_protocol.ipynb`) : métriques **Dice**, **IoU**, **Sensibilité** et **Accuracy** évaluées par patient sur `WT`, `TC` et `ET`.
-5. **Entraînement & comparaison** (`05_cnn_experiment.ipynb`, `06_unet_experiment.ipynb`, `07_model_comparison.ipynb`).
-
-![Déséquilibre des classes](report/figures/chapitre%201/desequilibre_classes.png)
+- **MRI Preprocessing**: Z-score normalization on non-zero voxels, axial cropping of empty slices, label remapping (`4 → 3`), and compressed `.npz` export.
+- **2D CNN & 2D U-Net Segmentation**: Multi-class pixel-wise prediction (`Background`, `NCR/NET`, `ED`, `ET`).
+- **Patient-Level Evaluation**: `Dice`, `IoU`, `Sensitivity`, and `Accuracy` across **WT** (*Whole Tumor*), **TC** (*Tumor Core*), and **ET** (*Enhancing Tumor*).
+- **NIfTI Input Support**: Upload 4-modality NIfTI files (`T1`, `T1ce`, `T2`, `FLAIR`) or select any of the 335 cohort patients.
+- **Interactive Web Interface**: Slice-by-slice axial navigation, ground-truth vs. prediction comparison, and FLAIR overlay visualization.
 
 ---
 
-## 4. Architectures étudiées
-
-- **CNN 2D** (`BRATS2019_Project/src/models/cnn.py`) : réseau convolutif 2D de référence prenant en entrée 4 canaux (`240 × 240 × 4`).
-- **U-Net 2D** (`BRATS2019_Project/src/models/unet.py`) : architecture encodeur-décodeur avec *skip connections* préservant les détails spatiaux fins pour la délimitation des contours tumoraux.
-
-![Architecture U-Net 2D](report/figures/chapitre%205/architecture_unet.png)
-
----
-
-## 5. Résultats réels (51 patients de test)
-
-Les deux modèles ont été évalués sur les **51 mêmes patients de test** (`BRATS2019_Project/results/comparison/cnn_unet_comparison_report.json`) :
-
-| Métrique | CNN 2D | U-Net 2D | Amélioration relative |
-| :--- | :---: | :---: | :---: |
-| **Dice WT** | 0,6822 | **0,8410** | +23,26 % |
-| **Dice TC** | 0,5431 | **0,7034** | +29,53 % |
-| **Dice ET** | 0,4548 | **0,6419** | +41,12 % |
-| **IoU WT** | 0,5490 | **0,7467** | +36,02 % |
-| **IoU TC** | 0,4155 | **0,6050** | +45,60 % |
-| **IoU ET** | 0,3456 | **0,5410** | +56,54 % |
-| **Sensibilité WT** | 0,5672 | **0,8310** | +46,51 % |
-| **Sensibilité TC** | 0,4776 | **0,6981** | +46,19 % |
-| **Sensibilité ET** | 0,4128 | **0,7457** | +80,66 % |
-| **Accuracy** | 0,9938 | **0,9956** | +0,18 % |
-
-![Comparaison des scores Dice](report/figures/chapitre%206/comparaison_dice.png)
-
-![Exemple de prédiction U-Net 2D](BRATS2019_Project/results/unet/unet_prediction_BraTS19_TMC_30014_1_slice_106.png)
-
----
-
-## 6. Organisation du dépôt
+## 3. Project Architecture
 
 ```text
 BRATS2019/
-├── README.md                  # Documentation principale
-├── archive.zip                # Archive Kaggle brute (locale uniquement)
-├── Data_Brats/                # Données NIfTI extraites (335 patients, locales uniquement)
-├── BRATS2019_Project/         # Partie scientifique : notebooks, src/, config/, checkpoints/, processed_data/, results/
-├── Interface/                 # Applications web : backend/ (FastAPI), frontend/ (React/TS/Vite), streamlit_legacy/
-└── Report/                    # Rapport académique LaTeX (main.tex, references.bib, figures/, chapters/)
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── archive.zip                          # Raw Kaggle archive (local only)
+├── Data_Brats/                          # Extracted BraTS 2019 NIfTI volumes (local only)
+├── BRATS2019_Project/                   # Scientific pipeline & experiments
+│   ├── notebooks/                       # 00_extract_brats_archive.ipynb .. 07_model_comparison.ipynb
+│   ├── src/                             # Modular Python code (data, metrics, models, training, visualization)
+│   ├── config/config.yaml               # Centralized path configuration
+│   ├── checkpoints/                     # Trained models (best_cnn.keras, best_unet.keras, classical ML)
+│   ├── processed_data/                  # 335 preprocessed .npz patients & patient-level splits
+│   ├── results/                         # Training logs, CSV/JSON metrics, comparison reports & plots
+│   └── documentation/
+├── Interface/                           # NeuroSeg Web Application
+│   ├── backend/                         # FastAPI REST API + inference/rendering services + tests
+│   ├── frontend/                        # React 19 + TypeScript + Vite web interface
+│   └── documentation/                   # Technical docs & real screenshots
+└── Report/                              # Academic LaTeX report (main.tex, references.bib, figures/)
 ```
 
 ---
 
-## 7. Technologies utilisées
+## 4. Dataset
 
-- **Data & Deep Learning** : Python 3.13, NumPy, Pandas, NiBabel, SciPy, Scikit-learn, TensorFlow/Keras, PyTorch, Matplotlib
-- **Backend** : FastAPI, Uvicorn, Pydantic, Pytest
-- **Frontend** : React, TypeScript, Vite
-- **Rapport** : LaTeX (`report` class, `booktabs`, `amsmath`, `hyperref`)
+- **Source**: MICCAI BraTS 2019 Training Set (**335 patients**: **259 HGG** + **76 LGG**).
+- **Modalities**: `T1`, `T1ce`, `T2`, `FLAIR` (`240 × 240 × 155` voxels, `1 × 1 × 1 mm³`).
+- **Labels**: `0` (Background), `1` (NCR/NET), `2` (ED), `4 → 3` (ET).
+- **Patient-Level Stratified Split** (`seed=42`, **0 data leakage**):
+  - **Train**: 234 patients (32,669 slices)
+  - **Validation**: 50 patients (6,988 slices)
+  - **Test**: 51 patients (7,152 slices)
+
+*Note: Raw BraTS 2019 medical data (`archive.zip`, `Data_Brats/`) are not distributed in this repository. Download them from the official BraTS / Kaggle source.*
 
 ---
 
-## 8. Installation et exécution
+## 5. Models
+
+Both models are pre-trained and loaded from `BRATS2019_Project/checkpoints/` for inference:
+- **CNN 2D** (`best_cnn.keras`, 0.55 MB): 2D convolutional encoder-decoder baseline without skip connections.
+- **U-Net 2D** (`best_unet.keras`, 22.52 MB): 2D encoder-decoder with skip connections preserving fine spatial boundaries.
+
+---
+
+## 6. Results (51 Common Test Patients)
+
+Values from `BRATS2019_Project/results/comparison/cnn_unet_comparison_report.json`:
+
+| Metric | Region | CNN 2D | U-Net 2D | Relative Improvement |
+| :--- | :--- | :---: | :---: | :---: |
+| **Dice** | WT | 0.6822 | **0.8410** | +23.26% |
+| **Dice** | TC | 0.5431 | **0.7034** | +29.53% |
+| **Dice** | ET | 0.4548 | **0.6419** | +41.12% |
+| **IoU** | WT | 0.5490 | **0.7467** | +36.02% |
+| **IoU** | TC | 0.4155 | **0.6050** | +45.60% |
+| **IoU** | ET | 0.3456 | **0.5410** | +56.54% |
+| **Sensitivity** | WT | 0.5672 | **0.8310** | +46.51% |
+| **Sensitivity** | TC | 0.4776 | **0.6981** | +46.19% |
+| **Sensitivity** | ET | 0.4128 | **0.7457** | +80.66% |
+| **Accuracy** | Global | 0.9938 | **0.9956** | +0.18% |
+
+---
+
+## 7. Visual Results
+
+![MRI Modalities](report/figures/chapitre%201/irm_sequences.png)
+*Four BraTS 2019 MRI modalities (T1, T1ce, T2, FLAIR) for a single patient.*
+
+![U-Net 2D Architecture](report/figures/chapitre%205/architecture_unet.png)
+*2D U-Net architecture with skip connections.*
+
+![Dice Comparison](report/figures/chapitre%206/comparaison_dice.png)
+*Dice score comparison between 2D CNN and 2D U-Net across WT, TC, and ET.*
+
+![NeuroSeg Home](Interface/documentation/screenshots/accueil_neuroseg.png)
+*NeuroSeg web interface – Scientific overview.*
+
+![NeuroSeg Segmentation](Interface/documentation/screenshots/segmentation_resultat.png)
+*NeuroSeg web interface – Interactive segmentation result.*
+
+---
+
+## 8. Technology Stack
+
+- **ML / Data**: Python 3.12/3.13, TensorFlow/Keras, NumPy, NiBabel, SciPy, Pandas, Scikit-learn, Matplotlib
+- **Backend**: FastAPI, Uvicorn, Pydantic, Pillow
+- **Frontend**: React 19, TypeScript, Vite, Lucide Icons
+- **Report**: LaTeX (`report` class)
+
+---
+
+## 9. Installation and Setup
 
 ### Backend (FastAPI)
 ```bash
-cd Interface/backend
+git clone https://github.com/Faycal-Lahri/BRATS2019.git
+cd BRATS2019/Interface/backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Frontend (React + Vite)
 ```bash
-cd Interface/frontend
+cd BRATS2019/Interface/frontend
 npm install
 npm run dev
 ```
 
-### Rapport LaTeX
-Compiler `Report/main.tex` (deux passes `pdflatex` + `bibtex` si nécessaire).
+---
+
+## 10. Usage
+
+1. Start the FastAPI backend (`http://127.0.0.1:8000`) and Vite frontend (`http://127.0.0.1:5173`).
+2. Open `http://127.0.0.1:5173/segmentation`.
+3. Select a preprocessed cohort patient or upload 4 NIfTI modalities (`T1`, `T1ce`, `T2`, `FLAIR`).
+4. Choose **CNN 2D** or **U-Net 2D** and click **Lancer la segmentation**.
+5. Navigate axial slices and inspect the predicted mask, FLAIR overlay, and patient metrics.
 
 ---
 
-## 9. Limitations
+## 11. Limitations & Future Improvements
 
-- **Approche 2D coupe par coupe** : le contexte inter-coupes 3D n'est pas directement modélisé.
-- **Déséquilibre des classes** : l'arrière-plan représente la grande majorité des voxels, rendant la région **ET** plus difficile à segmenter.
-- **Généralisation** : modèles entraînés uniquement sur BraTS 2019 (données prétraitées et recalées).
-- **Usage académique** : l'interface développée est un outil de démonstration et ne constitue pas un dispositif médical.
+- **Limitations**: 2D slice-by-slice approach (no 3D inter-slice context), class imbalance (especially ET), CPU-only local execution in the tested environment, and no clinical validation.
+- **Future Improvements**: 3D U-Net volumetric segmentation, GPU acceleration, NIfTI mask export from the React UI, and HD95 boundary evaluation.
+
+---
+
+## 12. Scientific Report & Disclaimer
+
+- **Report**: The complete LaTeX report and figures are located in `Report/main.tex` and `Report/figures/`.
+- **Disclaimer**: **NeuroSeg** is an academic and experimental research project and is **not** a certified medical device for clinical diagnosis.
+
+---
+
+## 13. References
+
+- Menze et al. (2015), *The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)*, IEEE TMI.
+- Bakas et al. (2017, 2018), *BraTS Challenge & TCGA Glioma Collections*.
+- Ronneberger et al. (2015), *U-Net: Convolutional Networks for Biomedical Image Segmentation*, MICCAI.
