@@ -26,9 +26,9 @@ Chaque patient dispose de **4 modalités IRM** recalées (`240 × 240 × 155` vo
 - **T2** : tissus riches en eau et œdème ;
 - **FLAIR** : suppression du signal du liquide cérébrospinal (met en évidence l'œdème péritumoral **ED**).
 
-![Modalités IRM BraTS 2019](Report/figures/chapitre%201/irm_sequences.png)
+![Modalités IRM BraTS 2019](report/figures/chapitre%201/irm_sequences.png)
 
-![Régions d'évaluation WT, TC, ET](Report/figures/chapitre%201/brats_regions.png)
+![Régions d'évaluation WT, TC, ET](report/figures/chapitre%201/brats_regions.png)
 
 ---
 
@@ -40,7 +40,7 @@ Chaque patient dispose de **4 modalités IRM** recalées (`240 × 240 × 155` vo
 4. **Protocole d'évaluation** (`04_evaluation_protocol.ipynb`) : métriques **Dice**, **IoU**, **Sensibilité** et **Accuracy** évaluées par patient sur `WT`, `TC` et `ET`.
 5. **Entraînement & comparaison** (`05_cnn_experiment.ipynb`, `06_unet_experiment.ipynb`, `07_model_comparison.ipynb`).
 
-![Déséquilibre des classes](Report/figures/chapitre%201/desequilibre_classes.png)
+![Déséquilibre des classes](report/figures/chapitre%201/desequilibre_classes.png)
 
 ---
 
@@ -49,7 +49,7 @@ Chaque patient dispose de **4 modalités IRM** recalées (`240 × 240 × 155` vo
 - **CNN 2D** (`BRATS2019_Project/src/models/cnn.py`) : réseau convolutif 2D de référence prenant en entrée 4 canaux (`240 × 240 × 4`).
 - **U-Net 2D** (`BRATS2019_Project/src/models/unet.py`) : architecture encodeur-décodeur avec *skip connections* préservant les détails spatiaux fins pour la délimitation des contours tumoraux.
 
-![Architecture U-Net 2D](Report/figures/chapitre%205/architecture_unet.png)
+![Architecture U-Net 2D](report/figures/chapitre%205/architecture_unet.png)
 
 ---
 
@@ -70,7 +70,7 @@ Les deux modèles ont été évalués sur les **51 mêmes patients de test** (`B
 | **Sensibilité ET** | 0,4128 | **0,7457** | +80,66 % |
 | **Accuracy** | 0,9938 | **0,9956** | +0,18 % |
 
-![Comparaison des scores Dice](Report/figures/chapitre%206/comparaison_dice.png)
+![Comparaison des scores Dice](report/figures/chapitre%206/comparaison_dice.png)
 
 ![Exemple de prédiction U-Net 2D](BRATS2019_Project/results/unet/unet_prediction_BraTS19_TMC_30014_1_slice_106.png)
 
