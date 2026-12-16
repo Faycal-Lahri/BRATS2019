@@ -7,7 +7,7 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from webapp.streamlit_legacy.core.preprocessing import PatientData
+from app.core.preprocessing import PatientData
 
 _CLASS_COLORS = {
     0: (18, 24, 38, 0),

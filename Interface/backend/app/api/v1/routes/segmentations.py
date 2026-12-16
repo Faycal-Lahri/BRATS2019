@@ -9,7 +9,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from starlette.responses import StreamingResponse
 
-from webapp.streamlit_legacy.core.preprocessing import load_nifti_uploads
+from app.core.preprocessing import load_nifti_uploads
 
 from ....schemas import JobError, JobResponse
 from ....services.catalog import MODEL_NAMES, load_patient

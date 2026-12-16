@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from webapp.streamlit_legacy.config import CLASS_NAMES, MODALITIES
+from app.settings import CLASS_NAMES, MODALITIES
 
 from ....schemas import (
     ComparisonResponse,

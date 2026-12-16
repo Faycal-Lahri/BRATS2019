@@ -11,12 +11,12 @@ import nibabel as nib
 import numpy as np
 from fastapi.testclient import TestClient
 
-from webapp.backend.app.main import create_app
-from webapp.backend.app.services.catalog import load_patient
-from webapp.backend.app.services.jobs import JobManager
-from webapp.backend.app.settings import BackendSettings
-from webapp.streamlit_legacy.config import get_settings
-from webapp.streamlit_legacy.core.preprocessing import PatientData
+from app.main import create_app
+from app.services.catalog import load_patient
+from app.services.jobs import JobManager
+from app.settings import BackendSettings
+from app.settings import get_settings
+from app.core.preprocessing import PatientData
 
 
 class _FakeModel:

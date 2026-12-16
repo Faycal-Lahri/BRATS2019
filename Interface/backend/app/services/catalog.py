@@ -5,9 +5,9 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from webapp.streamlit_legacy.config import AppSettings, CLASS_NAMES, MODALITIES
-from webapp.streamlit_legacy.core.preprocessing import PatientData, load_internal_patient
-from webapp.streamlit_legacy.core.results import (
+from app.settings import AppSettings, CLASS_NAMES, MODALITIES
+from app.core.preprocessing import PatientData, load_internal_patient
+from app.core.results import (
     available_patient_ids,
     load_comparison_metrics,
     read_patient_ids,

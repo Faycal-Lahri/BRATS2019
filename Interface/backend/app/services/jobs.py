@@ -13,12 +13,12 @@ from uuid import uuid4
 
 import numpy as np
 
-from webapp.streamlit_legacy.config import AppSettings
-from webapp.streamlit_legacy.core.inference import predict_volume
-from webapp.streamlit_legacy.core.metrics import evaluate_segmentation
-from webapp.streamlit_legacy.core.model_loader import load_keras_model
-from webapp.streamlit_legacy.core.preprocessing import PatientData
-from webapp.streamlit_legacy.core.postprocessing import prediction_download
+from app.settings import AppSettings
+from app.core.inference import predict_volume
+from app.core.metrics import evaluate_segmentation
+from app.core.model_loader import load_keras_model
+from app.core.preprocessing import PatientData
+from app.core.postprocessing import prediction_download
 
 from .catalog import MODEL_NAMES, MODEL_PARAMETERS
 
