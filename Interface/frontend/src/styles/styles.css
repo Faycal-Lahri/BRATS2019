@@ -2422,144 +2422,95 @@ summary:focus-visible {
   background: rgba(255, 59, 48, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #000000;
-    --surface: #1d1d1f;
-    --surface-soft: #2c2c2e;
-    --text: #f5f5f7;
-    --muted: #a1a1a6;
-    --subtle: #a1a1a6;
-    --border: #424245;
-    --border-strong: #424245;
-    --primary: #2997ff;
-    --primary-hover: #40a9ff;
-    --primary-dark: #2997ff;
-    --teal: #2997ff;
-    --green: #30d158;
-    --amber: #ff9f0a;
-    --red: #ff453a;
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-    --small-shadow: none;
+
+/* ---------- Mode clair exclusif, animations fluides & mise en page sans scroll ---------- */
+:root {
+  color-scheme: light !important;
+  --page: #f5f7fb;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --text: #0f172a;
+  --muted: #475569;
+  --subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  --small-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-header,
+.hero-banner,
+.metric-card,
+.panel,
+.card {
+  animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.metric-card:hover,
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+  border-color: #bfdbfe;
+}
+
+.btn,
+button,
+.nav-link {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.btn:active,
+button:active {
+  transform: scale(0.98);
+}
+
+@media (min-width: 1024px) {
+  html,
+  body,
+  .app-shell {
+    height: 100vh;
+    overflow: hidden;
   }
 
-  .sidebar {
-    background: rgba(29, 29, 31, 0.82);
+  .main-content,
+  main {
+    height: 100vh;
+    overflow: hidden;
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
   }
 
-  .brand-mark {
-    background: var(--primary);
+  .hero-banner {
+    padding: 20px 26px !important;
+    margin-bottom: 14px !important;
   }
 
-  .nav-link.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text);
+  .metrics-grid {
+    gap: 12px !important;
   }
 
-  .sidebar-note,
-  .hero-panel,
-  .stat-card,
-  .model-card,
-  .class-item,
-  .class-count,
-  .panel,
-  .sample-chip,
-  .step-number,
-  .workflow-step b,
-  .source-switch label,
-  .source-switch label.selected,
-  .field-group select,
-  .file-field,
-  .file-field input::file-selector-button,
-  .upload-note,
-  .image-card figcaption,
-  .empty-preview,
-  .empty-preview-icon,
-  .model-specs span {
-    background: var(--surface);
-    color: var(--text);
+  .metric-card {
+    padding: 14px 18px !important;
   }
 
-  .sidebar-note strong,
-  .sidebar-note small,
-  .brand small,
-  .sidebar-disclaimer,
-  .sidebar-version {
-    color: var(--muted);
-  }
-
-  .stat-icon.indigo,
-  .stat-icon.teal,
-  .stat-icon.violet,
-  .stat-icon.amber,
-  .stat-icon.green,
-  .stat-icon.blue,
-  .model-cnn .model-icon,
-  .model-unet .model-icon,
-  .workflow-step.active b,
-  .source-switch label.selected,
-  .sample-chip,
-  .step-number {
-    background: rgba(41, 151, 255, 0.14);
-    color: var(--primary);
-  }
-
-  .model-specs span {
-    background: var(--surface-soft);
-  }
-
-  .scan-core,
-  .scan-tag,
-  .bar-track,
-  .progress-track {
-    background: var(--surface-soft);
-    color: var(--text);
-  }
-
-  .scan-ring {
-    border-color: rgba(41, 151, 255, 0.24);
-  }
-
-  .medical-disclaimer,
-  .medical-callout,
-  .warning-notice,
-  .job-running {
-    background: rgba(255, 159, 10, 0.12);
-    color: var(--amber);
-  }
-
-  .error-notice {
-    background: rgba(255, 69, 58, 0.12);
-    color: var(--red);
-  }
-
-  .job-success {
-    background: rgba(48, 209, 88, 0.12);
-    color: var(--green);
-  }
-
-  .neutral-notice {
-    background: var(--surface);
-    color: var(--muted);
-  }
-
-  .metrics-table thead th,
-  .metrics-table tbody th,
-  .metrics-table td,
-  .metric-row-title,
-  .chart-legend,
-  .class-item strong,
-  .class-count strong,
-  .job-results h3,
-  .empty-preview strong,
-  .empty-preview p,
-  .slice-control label,
-  .file-field > span,
-  .field-group > label,
-  .field-label,
-  .source-switch legend,
-  .medical-disclaimer strong {
-    color: var(--text);
+  .seg-layout,
+  .segmentation-grid {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
 }
