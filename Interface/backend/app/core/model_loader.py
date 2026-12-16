@@ -5,7 +5,7 @@ from pathlib import Path
 if __package__ in {"application.core", "webapp.streamlit_legacy.core"}:
     from ..config import INPUT_CHANNELS, INPUT_HEIGHT, INPUT_WIDTH, NUMBER_OF_CLASSES
 else:
-    from config import INPUT_CHANNELS, INPUT_HEIGHT, INPUT_WIDTH, NUMBER_OF_CLASSES
+    from app.settings import INPUT_CHANNELS, INPUT_HEIGHT, INPUT_WIDTH, NUMBER_OF_CLASSES
 
 
 def load_keras_model(path: Path):

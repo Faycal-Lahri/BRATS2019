@@ -9,7 +9,7 @@ from pathlib import Path
 if __package__ in {"application.core", "webapp.streamlit_legacy.core"}:
     from ..config import AppSettings
 else:
-    from config import AppSettings
+    from app.settings import AppSettings
 
 METRICS = (
     "Accuracy",

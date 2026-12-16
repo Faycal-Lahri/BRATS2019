@@ -20,7 +20,7 @@ if __package__ in {"application.core", "webapp.streamlit_legacy.core"}:
         MODALITIES,
     )
 else:
-    from config import (
+    from app.settings import (
         INPUT_CHANNELS,
         INPUT_HEIGHT,
         INPUT_WIDTH,

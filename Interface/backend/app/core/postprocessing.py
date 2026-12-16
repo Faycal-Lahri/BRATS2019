@@ -10,7 +10,7 @@ import numpy as np
 if __package__ in {"application.core", "webapp.streamlit_legacy.core"}:
     from .preprocessing import PatientData
 else:
-    from core.preprocessing import PatientData
+    from app.core.preprocessing import PatientData
 
 
 def restore_full_volume(
