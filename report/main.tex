@@ -75,20 +75,24 @@ Institut supérieur du Génie Appliqué, Casablanca, Maroc.\par}
 
 \vspace{1.8cm}
 
+
+% ----- Résumé -----
 % ----- Résumé -----
 \begin{minipage}{0.84\textwidth}
 \small
 \setstretch{1.1}
 \noindent\textbf{Résumé.}\ 
-La segmentation des tumeurs cérébrales est une tâche essentielle pour la prise en charge des patients. 
-[À RÉDIGER EN DERNIER avec vos résultats. Suite conseillée, une à deux phrases par point :
-le problème (segmenter automatiquement les sous-régions d'un gliome sur IRM multimodales) ;
-la méthode (comparaison du machine learning classique et du deep learning, U-Net, sur le dataset BraTS~2019) ;
-les résultats chiffrés (scores de Dice de chaque méthode, par région) ;
-la conclusion (meilleur modèle retenu) et l'interface développée.]
+La segmentation automatique des tumeurs cérébrales à partir d'images par résonance magnétique (IRM) représente un enjeu important en imagerie médicale. Elle consiste à identifier et à délimiter précisément les différentes régions d'une tumeur afin de faciliter leur analyse et leur suivi. Cependant, cette tâche reste complexe en raison de la diversité des formes, des dimensions et des caractéristiques des tumeurs cérébrales, ainsi que des différences observées entre les modalités d'imagerie.
+
+Ce projet vise à étudier et à comparer deux architectures de Deep Learning pour la segmentation des tumeurs cérébrales : un réseau de neurones convolutif classique bidimensionnel (CNN 2D) et une architecture U-Net 2D. Les expérimentations sont réalisées à partir du jeu de données multimodal BraTS 2019, composé de 335 patients et de quatre modalités d'IRM : T1, T1ce, T2 et FLAIR. Avant l'entraînement, les images subissent plusieurs étapes de prétraitement, notamment la normalisation des intensités et la préparation des coupes bidimensionnelles, afin d'obtenir des données homogènes et adaptées à l'apprentissage des modèles.
+
+Les deux architectures sont entraînées et évaluées sur les mêmes données, avec un ensemble de test composé de 51 patients. Leurs performances sont comparées à l'aide de plusieurs métriques : le coefficient de Dice, l'Intersection over Union (IoU), la sensibilité et l'accuracy. Les résultats obtenus montrent que l'architecture U-Net 2D présente de meilleures performances globales que le CNN 2D. Elle atteint des scores Dice de 0,841 pour la tumeur entière (WT), 0,703 pour le noyau tumoral (TC) et 0,642 pour la région tumorale rehaussée (ET), contre respectivement 0,682, 0,543 et 0,455 pour le CNN 2D. Ces résultats mettent notamment en évidence la capacité de l'architecture U-Net à mieux délimiter les différentes régions tumorales dans le cadre des expérimentations réalisées.
+
+Enfin, une application web appelée NeuroSeg est développée afin de rendre les modèles accessibles à travers une interface interactive. Réalisée avec React, TypeScript et FastAPI, elle permet de sélectionner un modèle, de charger ou de choisir un patient, de lancer une segmentation et de visualiser les masques prédits ainsi que les résultats de l'évaluation. Ce travail associe ainsi l'étude expérimentale de deux architectures de Deep Learning à la réalisation d'un outil de visualisation et de démonstration dédié à la segmentation des tumeurs cérébrales.
 \end{minipage}
 
 \end{center}
+
 
 \clearpage
 
@@ -4669,7 +4673,7 @@ Le tableau suivant présente les principales routes implémentées.
 \centering
 \caption{Principales routes de l'API NeuroSeg}
 \label{tab:api_neuroseg}
-\begin{tabular}{|p{3cm}|p{5cm}|p{6cm}|}
+\begin{tabular}{|p{1.8cm}|p{6.5cm}|p{6.2cm}|}
 \hline
 \textbf{Méthode} & \textbf{Route} & \textbf{Rôle} \\
 \hline
@@ -4681,7 +4685,7 @@ GET & \texttt{/patients} & Récupérer la liste des patients prétraités. \\
 \hline
 GET & \texttt{/patients/\{patient\_id\}} & Consulter les informations d'un patient. \\
 \hline
-GET & \texttt{/patients/\{patient\_id\}/slices/\{slice\_index\}} & Récupérer les images des modalités et le masque de référence d'une coupe. \\
+GET & \texttt{/patients/\{patient\_id\}\allowbreak/slices/\{slice\_index\}} & Récupérer les images des modalités et le masque de référence d'une coupe. \\
 \hline
 GET & \texttt{/comparison} & Récupérer les métriques comparatives des modèles sur le jeu de test. \\
 \hline
@@ -4689,7 +4693,7 @@ POST & \texttt{/segmentations} & Créer et lancer un traitement de segmentation.
 \hline
 GET & \texttt{/segmentations/\{job\_id\}} & Consulter l'état d'avancement d'un traitement. \\
 \hline
-GET & \texttt{/segmentations/\{job\_id\}/slices/\{slice\_index\}} & Récupérer les images de prédiction et de superposition FLAIR. \\
+GET & \texttt{/segmentations/\{job\_id\}\allowbreak/slices/\{slice\_index\}} & Récupérer les images de prédiction et de superposition FLAIR. \\
 \hline
 \end{tabular}
 \end{table}
@@ -4872,8 +4876,70 @@ Elle propose également une présentation des données, des étapes de prétrait
 La réalisation de cette interface constitue ainsi une étape complémentaire au travail expérimental. Elle permet de mettre en pratique les modèles entraînés et de présenter leurs résultats dans un environnement interactif, tout en conservant le caractère académique et expérimental du projet.
 
 % ================= FIN =================
+
 \chapter*{Conclusion générale et perspectives}
 \addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+
+\section*{Conclusion générale}
+
+La segmentation automatique des tumeurs cérébrales à partir des images par résonance magnétique représente un enjeu important dans le domaine de l'imagerie médicale et de l'intelligence artificielle. Elle permet d'identifier et de délimiter différentes régions tumorales afin de faciliter l'analyse des volumes cérébraux. Cependant, cette tâche demeure complexe en raison de la diversité des formes, des dimensions et des caractéristiques des tumeurs, ainsi que des variations observées entre les patients.
+
+L'objectif principal de ce projet était d'étudier et de comparer deux architectures de Deep Learning pour la segmentation des tumeurs cérébrales à partir du jeu de données BraTS 2019 : un réseau de neurones convolutif bidimensionnel (CNN 2D) et une architecture U-Net 2D. Le travail a également porté sur la préparation des données, l'entraînement des modèles, l'évaluation de leurs performances et le développement d'une application permettant de visualiser les résultats obtenus.
+
+Dans un premier temps, une étude du jeu de données BraTS 2019 a été réalisée. Celui-ci comprend 335 patients répartis entre 259 cas de gliomes de haut grade (HGG) et 76 cas de gliomes de bas grade (LGG). Chaque patient dispose de quatre modalités d'imagerie : T1, T1ce, T2 et FLAIR. Une étape de prétraitement a ensuite été mise en place afin d'assurer une meilleure homogénéité des données. Elle comprend notamment la normalisation Z-score des modalités, le traitement des volumes et la préparation des coupes axiales destinées à l'apprentissage des modèles.
+
+Le jeu de données a été réparti en trois ensembles distincts : 234 patients pour l'entraînement, 50 pour la validation et 51 pour le test. Cette séparation a permis d'évaluer les modèles sur des patients qui n'avaient pas été utilisés pendant leur apprentissage.
+
+Dans un deuxième temps, les deux architectures ont été développées et entraînées selon une approche de segmentation 2D. Le CNN 2D constitue une architecture de référence relativement simple, tandis que U-Net 2D repose sur une structure encodeur-décodeur permettant de combiner les informations contextuelles et spatiales. Les deux modèles ont été évalués sur le même ensemble de test afin de rendre leur comparaison cohérente.
+
+Les résultats expérimentaux montrent que les deux architectures sont capables de réaliser une segmentation des différentes régions tumorales, mais que leurs performances sont différentes. L'architecture U-Net 2D obtient les meilleurs résultats globaux pour les trois régions étudiées : la tumeur entière (WT), le noyau tumoral (TC) et la région tumorale rehaussée (ET).
+
+En particulier, les scores Dice moyens obtenus par U-Net 2D sont de 0,841 pour WT, 0,703 pour TC et 0,642 pour ET. En comparaison, le CNN 2D obtient respectivement des scores de 0,682, 0,543 et 0,455. Ces résultats montrent une meilleure capacité de U-Net 2D à reproduire les régions tumorales de référence sur l'ensemble de test utilisé.
+
+Cette comparaison met également en évidence que la segmentation de la région ET reste plus difficile que celle de la tumeur entière. Les différences de performances entre les régions soulignent la complexité de la délimitation des structures tumorales et la nécessité de poursuivre les travaux d'amélioration des modèles.
+
+Enfin, une application web nommée \textbf{NeuroSeg} a été développée afin de rendre les résultats expérimentaux accessibles à travers une interface graphique. Elle repose sur une architecture séparant le frontend, développé avec React et TypeScript, du backend, développé avec FastAPI et Python. L'application permet de sélectionner un patient ou d'importer des volumes IRM au format NIfTI, de choisir le modèle de segmentation, de lancer l'inférence et de visualiser les résultats obtenus.
+
+L'interface permet notamment d'examiner les différentes modalités IRM, les masques de référence lorsqu'ils sont disponibles, les prédictions des modèles et les superpositions des régions segmentées sur les images. Elle contribue ainsi à faciliter l'interprétation visuelle des résultats et la comparaison des deux architectures.
+
+Au terme de ce travail, les objectifs principaux du projet ont été atteints : préparation d'un jeu de données médical, conception et entraînement de deux modèles de Deep Learning, évaluation comparative de leurs performances et réalisation d'une application de visualisation. Ce projet a également permis de mettre en pratique plusieurs compétences liées au traitement d'images médicales, au Deep Learning, au développement logiciel et à l'intégration de modèles d'intelligence artificielle dans une application.
+
+Il convient toutefois de rappeler que NeuroSeg constitue un outil académique et expérimental. Les résultats obtenus ne représentent pas une validation clinique et ne permettent pas d'utiliser l'application comme un système autonome de diagnostic médical.
+
+\section*{Perspectives}
+
+Plusieurs améliorations et prolongements peuvent être envisagés afin d'approfondir ce travail et d'améliorer les performances de la segmentation automatique des tumeurs cérébrales.
+
+\begin{enumerate}
+
+    \item \textbf{Passage vers des architectures 3D :}
+
+    Le travail actuel repose sur une approche 2D, dans laquelle les volumes IRM sont traités sous forme de coupes axiales indépendantes. Une première perspective consiste à explorer des architectures 3D capables de traiter directement les volumes médicaux. Cette approche permettrait de mieux exploiter les relations spatiales entre les différentes coupes et de prendre en compte le contexte volumétrique des structures tumorales. Des architectures telles que 3D U-Net ou V-Net pourraient être étudiées. Leur utilisation nécessiterait cependant de tenir compte des contraintes de mémoire GPU et du coût computationnel plus élevé.
+
+    \item \textbf{Étude d'architectures de Deep Learning plus avancées :}
+
+    Il serait intéressant d'étendre la comparaison à d'autres architectures spécialisées dans la segmentation d'images médicales. Parmi les pistes possibles figurent Attention U-Net, Residual U-Net, les architectures basées sur les Transformers et les modèles hybrides combinant convolutions et mécanismes d'attention. Ces approches pourraient permettre de mieux exploiter les informations spatiales et les caractéristiques complexes des régions tumorales.
+
+    \item \textbf{Amélioration du prétraitement et de l'augmentation des données :}
+
+    Le prétraitement pourrait être enrichi par des techniques supplémentaires de normalisation, de correction des variations d'intensité et d'augmentation des données. Des transformations spatiales et photométriques adaptées aux images médicales pourraient contribuer à améliorer la robustesse des modèles et leur capacité de généralisation à des données différentes de celles utilisées pendant l'entraînement.
+
+    \item \textbf{Approfondissement de l'évaluation expérimentale :}
+
+    L'évaluation pourrait être complétée par d'autres métriques, notamment la distance de Hausdorff à 95 \% (HD95), afin de mesurer plus précisément les écarts entre les contours prédits et les annotations de référence. Il serait également pertinent de réaliser plusieurs expériences avec différentes configurations d'entraînement, d'étudier la variabilité des résultats et d'effectuer des analyses statistiques lorsque cela est approprié.
+
+    \item \textbf{Amélioration de l'application NeuroSeg :}
+
+    L'application pourrait intégrer de nouvelles fonctionnalités, telles que l'exportation des masques segmentés au format NIfTI, la visualisation tridimensionnelle des volumes et des régions tumorales, ainsi qu'une interface permettant d'explorer plus facilement les résultats patient par patient. Une optimisation de l'exécution sur GPU pourrait également réduire le temps nécessaire à l'inférence sur les volumes médicaux.
+
+    \item \textbf{Renforcement de la généralisation et de la validation :}
+
+    Une autre perspective importante serait d'évaluer les modèles sur des jeux de données provenant d'autres sources et de différents centres médicaux. Cette démarche permettrait d'étudier leur capacité à généraliser à des images acquises dans des conditions différentes. Toute utilisation dans un contexte médical réel nécessiterait par ailleurs une validation clinique rigoureuse, une évaluation de la fiabilité et le respect des exigences réglementaires applicables.
+
+\end{enumerate}
+
+En conclusion, ce projet constitue une première étape dans l'étude de l'application du Deep Learning à la segmentation des tumeurs cérébrales. Les résultats obtenus montrent l'intérêt de l'architecture U-Net 2D par rapport au CNN 2D dans le cadre expérimental considéré. Les perspectives proposées ouvrent la voie à des approches plus avancées, notamment la segmentation volumétrique 3D, l'exploration de nouvelles architectures et l'amélioration des outils de visualisation. Elles permettraient de poursuivre ce travail vers des systèmes de segmentation plus robustes, plus précis et mieux adaptés aux exigences de l'analyse d'images médicales.
+
 
 \chapter*{Bibliographie}
 \addcontentsline{toc}{chapter}{Bibliographie}
@@ -4956,9 +5022,5 @@ Z.~Jiang, C.~Ding, M.~Liu, and D.~Tao, ``Two-Stage Cascaded U-Net: 1st Place Sol
 
 \end{thebibliography}
 \endgroup
-
-\chapter*{Annexes}
-\addcontentsline{toc}{chapter}{Annexes}
-% À compléter : ajouter les annexes éventuelles (figures supplémentaires, extraits de code, etc.).
 
 \end{document}
