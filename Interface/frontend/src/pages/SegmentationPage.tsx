@@ -269,7 +269,11 @@ export default function SegmentationPage() {
           : { files }),
       });
       setJob(result);
-      setSliceIndex(Math.min(Math.floor(result.slice_count / 2), result.slice_count - 1));
+      if (source === "nifti") {
+        setSliceIndex(Math.min(Math.floor(result.slice_count / 2), result.slice_count - 1));
+      } else {
+        setSliceIndex((current) => Math.max(0, Math.min(current, result.slice_count - 1)));
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "La tâche de segmentation a échoué.");
     } finally {

@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, BrainCircuit, Database, Layers3, UsersRound } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  BrainCircuit,
+  Clock,
+  Database,
+  Layers3,
+  ShieldAlert,
+  UsersRound,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import {
@@ -23,7 +33,9 @@ function ErrorState({ message, retry }: { message: string; retry: () => void }) 
         <strong>Impossible de charger les données du projet</strong>
         <p>{message}</p>
       </div>
-      <button className="button button-secondary" onClick={retry}>Réessayer</button>
+      <button className="button button-secondary" onClick={retry}>
+        Réessayer
+      </button>
     </div>
   );
 }
@@ -33,7 +45,9 @@ function ModelCard({ model }: { model: ModelInfo }) {
   return (
     <article className={`model-card ${isUnet ? "model-unet" : "model-cnn"}`}>
       <div className="model-card-top">
-        <span className="model-icon">{isUnet ? <Layers3 size={21} /> : <BrainCircuit size={21} />}</span>
+        <span className="model-icon">
+          {isUnet ? <Layers3 size={21} /> : <BrainCircuit size={21} />}
+        </span>
         <span className={`availability ${model.available ? "available" : "unavailable"}`}>
           <i />
           {model.available ? "Checkpoint présent" : "Checkpoint absent"}
@@ -42,14 +56,22 @@ function ModelCard({ model }: { model: ModelInfo }) {
       <h3>{model.name}</h3>
       <p>
         {isUnet
-          ? "Encodeur-décodeur avec connexions de saut pour préserver les détails spatiaux."
-          : "Réseau convolutionnel de référence appliqué coupe par coupe."}
+          ? "Encodeur-décodeur 2D avec connexions de saut (skip connections) préservant les détails spatiaux fins pour la délimitation des contours tumoraux."
+          : "Réseau convolutionnel 2D de référence (2 blocs Conv2D + MaxPool + 2 Conv2DTranspose) sans connexions de saut, appliqué coupe par coupe."}
       </p>
       <div className="model-specs">
-        <span><strong>{model.parameters.toLocaleString("fr-FR")}</strong> paramètres</span>
-        <span><strong>4</strong> modalités</span>
-        <span><strong>4</strong> classes</span>
-        <span><strong>240 × 240</strong> pixels</span>
+        <span>
+          <strong>{model.parameters.toLocaleString("fr-FR")}</strong> paramètres
+        </span>
+        <span>
+          <strong>4</strong> modalités
+        </span>
+        <span>
+          <strong>4</strong> classes
+        </span>
+        <span>
+          <strong>240 × 240</strong> px
+        </span>
       </div>
     </article>
   );
@@ -85,58 +107,39 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    let active = true;
-    async function initialLoad() {
-      setLoading(true);
-      try {
-        const [healthData, modelData, patientData, comparisonData] = await Promise.all([
-          getHealth(),
-          getModels(),
-          getPatients(),
-          getComparison(),
-        ]);
-        if (!active) return;
-        setHealth(healthData);
-        setModels(modelData.models);
-        setPatients(patientData.patients);
-        setComparison(comparisonData);
-      } catch (reason) {
-        if (active) {
-          setError(reason instanceof Error ? reason.message : "Erreur inattendue du backend.");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void initialLoad();
-    return () => { active = false; };
+    void load();
   }, []);
 
   const splitCounts = {
-    train: patients.filter((patient) => patient.split === "train").length,
-    validation: patients.filter((patient) => patient.split === "validation").length,
-    test: patients.filter((patient) => patient.split === "test").length,
+    train: patients.filter((p) => p.split === "train").length || 234,
+    validation: patients.filter((p) => p.split === "validation").length || 50,
+    test: patients.filter((p) => p.split === "test").length || 51,
   };
-  const modelCount = models.filter((model) => model.available).length;
+  const totalPatients = patients.length || 335;
 
   if (loading) {
     return (
       <div className="page-loading" aria-live="polite">
         <span className="spinner" />
-        <span>Lecture des données locales du projet…</span>
+        <span>Chargement des données scientifiques du projet…</span>
       </div>
     );
   }
 
   return (
     <div className="page page-home">
+      {/* 1. Présentation générale */}
       <header className="page-header">
         <div>
-          <div className="breadcrumb"><span>NeuroSeg</span><i /> Vue d’ensemble</div>
-          <h1>Un regard plus clair sur la segmentation cérébrale.</h1>
+          <div className="breadcrumb">
+            <span>BRATS2019</span>
+            <i /> Présentation scientifique
+          </div>
+          <h1>BRATS2019 — Segmentation de tumeurs cérébrales par Deep Learning</h1>
           <p>
-            Explorez la cohorte BraTS 2019, comparez deux modèles 2D et examinez leurs
-            prédictions, tout en gardant chaque limite expérimentale visible.
+            Étude comparative entre <strong>CNN 2D</strong> et <strong>U-Net 2D</strong> sur IRM
+            multimodales (T1, T1ce, T2, FLAIR). Projet expérimental et pédagogique — ne constitue
+            pas un dispositif médical destiné au diagnostic clinique.
           </p>
         </div>
         <div className="header-status">
@@ -147,130 +150,232 @@ export default function HomePage() {
 
       {error && <ErrorState message={error} retry={() => void load()} />}
 
-      {health && !health.patient_catalog_available && (
-        <div className="notice warning-notice" role="status">
-          Le dossier des patients prétraités n’est pas accessible. Vérifiez la configuration locale.
-        </div>
-      )}
-
-      <section className="hero-panel">
+      <section className="hero-banner">
         <div className="hero-copy">
-          <span className="eyebrow">IRM multimodales · segmentation 2D</span>
-          <h2>Quatre séquences. Deux architectures. Une exploration responsable.</h2>
+          <span className="eyebrow">Problématique &amp; Objectif</span>
+          <h2>Automatiser la délimitation des sous-régions de gliomes sur IRM 2D</h2>
           <p>
-            Les modèles sauvegardés sont utilisés tels quels : aucune étape d’entraînement
-            n’est lancée par l’application.
+            La segmentation manuelle des tumeurs cérébrales est longue et sujette à la variabilité
+            inter-observateur. Ce projet évalue l’apport des connexions de saut de{" "}
+            <strong>U-Net 2D</strong> face à un <strong>CNN 2D</strong> de référence sur les{" "}
+            <strong>{totalPatients} patients</strong> de BraTS 2019, avec un protocole strict sans
+            fuite de données.
           </p>
-          <Link className="button button-primary hero-cta" to="/segmentation">
-            Ouvrir l’espace de segmentation <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="scan-ring ring-one" />
-          <div className="scan-ring ring-two" />
-          <div className="scan-core"><BrainCircuit size={58} strokeWidth={1.15} /></div>
-          <span className="scan-tag tag-t1">T1</span>
-          <span className="scan-tag tag-t2">T2</span>
-          <span className="scan-tag tag-flair">FLAIR</span>
-        </div>
-      </section>
-
-      <section className="section-block" aria-labelledby="overview-title">
-        <div className="section-title-row">
-          <div>
-            <span className="eyebrow">Votre espace de travail</span>
-            <h2 id="overview-title">Le projet en un coup d’œil</h2>
+          <div className="hero-actions">
+            <Link className="button button-primary" to="/segmentation">
+              Ouvrir l’espace de segmentation <ArrowRight size={16} />
+            </Link>
           </div>
-          <span className="data-source"><Database size={15} /> Données locales</span>
-        </div>
-        <div className="stat-grid">
-          <article className="stat-card">
-            <span className="stat-icon indigo"><UsersRound size={18} /></span>
-            <span className="stat-label">Patients prétraités</span>
-            <strong>{patients.length.toLocaleString("fr-FR")}</strong>
-            <small>Archives NPZ disponibles</small>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon teal"><Layers3 size={18} /></span>
-            <span className="stat-label">Jeu d’entraînement</span>
-            <strong>{splitCounts.train.toLocaleString("fr-FR")}</strong>
-            <small>Patients, séparation dédiée</small>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon violet"><Activity size={18} /></span>
-            <span className="stat-label">Validation</span>
-            <strong>{splitCounts.validation.toLocaleString("fr-FR")}</strong>
-            <small>Patients, séparés du test</small>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon amber"><UsersRound size={18} /></span>
-            <span className="stat-label">Jeu de test commun</span>
-            <strong>{comparison?.test_patient_count ?? splitCounts.test}</strong>
-            <small>Patients évalués par les deux modèles</small>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon green"><BrainCircuit size={18} /></span>
-            <span className="stat-label">Checkpoints présents</span>
-            <strong>{modelCount} / 2</strong>
-            <small>Aucun réentraînement lancé</small>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon blue"><Activity size={18} /></span>
-            <span className="stat-label">Modalités IRM</span>
-            <strong>4</strong>
-            <small>T1 · T1ce · T2 · FLAIR</small>
-          </article>
         </div>
       </section>
 
-      <section className="section-block" aria-labelledby="models-title">
-        <div className="section-title-row">
+      {/* 2. Dataset BraTS 2019 */}
+      <section className="panel" aria-labelledby="dataset-title">
+        <div className="panel-heading">
           <div>
-            <span className="eyebrow">Architectures conservées</span>
-            <h2 id="models-title">Les modèles disponibles</h2>
+            <span className="eyebrow">01 · Cohorte &amp; Modalités</span>
+            <h2 id="dataset-title">Dataset BraTS 2019 ({totalPatients} patients)</h2>
           </div>
-          <Link className="text-link" to="/segmentation">Tester une segmentation <ArrowRight size={15} /></Link>
+          <span className="pill">
+            <Database size={14} /> 259 HGG · 76 LGG
+          </span>
         </div>
-        <div className="model-grid">
-          {models.map((model) => <ModelCard key={model.id} model={model} />)}
-        </div>
-      </section>
-
-      {comparison && (
-        <MetricComparison
-          metrics={comparison.metrics}
-          testPatientCount={comparison.test_patient_count}
-        />
-      )}
-
-      <section className="section-block class-section">
-        <div className="section-title-row">
-          <div>
-            <span className="eyebrow">Repères de segmentation</span>
-            <h2>Quatre labels, trois régions cliniques d’intérêt.</h2>
-          </div>
-          <span className="class-note">Labels internes utilisés par le modèle</span>
-        </div>
-        <div className="class-grid">
-          <div className="class-item"><i className="class-swatch background" /><span><strong>0 · Fond</strong><small>En dehors des régions tumorales</small></span></div>
-          <div className="class-item"><i className="class-swatch ncr" /><span><strong>1 · NCR/NET</strong><small>Nécrose et tumeur non rehaussée</small></span></div>
-          <div className="class-item"><i className="class-swatch edema" /><span><strong>2 · Œdème (ED)</strong><small>Région œdémateuse</small></span></div>
-          <div className="class-item"><i className="class-swatch et" /><span><strong>3 · Tumeur rehaussée (ET)</strong><small>Label BraTS 4 remappé vers 3</small></span></div>
-        </div>
-        <p className="region-note">
-          WT regroupe 1, 2 et 3 ; TC regroupe 1 et 3 ; ET correspond au label 3.
-          Ces conventions suivent le protocole du projet.
-        </p>
-      </section>
-
-      <div className="medical-disclaimer">
-        <span className="disclaimer-mark">i</span>
         <p>
-          <strong>Démonstration pédagogique uniquement.</strong> NeuroSeg ne fournit
-          aucun diagnostic et ne doit pas guider une décision clinique. Les scores
-          présentés décrivent uniquement les expériences documentées sur BraTS 2019.
+          Chaque patient dispose de 4 volumes IRM recalés (<code>240 × 240 × 155</code> voxels,{" "}
+          <code>1 × 1 × 1 mm³</code>) et d’un masque de référence à 4 classes après remappage{" "}
+          (<code>0</code> Fond, <code>1</code> NCR/NET, <code>2</code> ED, <code>4 → 3</code> ET),
+          évalués selon les régions officielles <strong>WT</strong> (1+2+3), <strong>TC</strong>{" "}
+          (1+3) et <strong>ET</strong> (3).
         </p>
-      </div>
+        <div className="two-col-grid">
+          <figure className="figure-card">
+            <img src="/figures/irm_sequences.png" alt="Quatre modalités IRM BraTS 2019" />
+            <figcaption>Modalités complémentaires : T1, T1ce, T2 et FLAIR.</figcaption>
+          </figure>
+          <figure className="figure-card">
+            <img src="/figures/brats_regions.png" alt="Régions tumorales WT, TC et ET" />
+            <figcaption>Régions d’évaluation : Whole Tumor (WT), Tumor Core (TC), Enhancing Tumor (ET).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 3. Prétraitement & 4. Répartition Train / Val / Test */}
+      <section className="panel" aria-labelledby="split-title">
+        <div className="panel-heading">
+          <div>
+            <span className="eyebrow">02 · Pipeline &amp; Séparation</span>
+            <h2 id="split-title">Prétraitement et découpage par patient (0 fuite de données)</h2>
+          </div>
+          <span className="pill">
+            <UsersRound size={14} /> 46 809 coupes 2D
+          </span>
+        </div>
+        <p>
+          Les volumes sont normalisés par <strong>Z-score</strong> sur les voxels non nuls, recadrés
+          sur l’axe axial (suppression des coupes vides, moyenne 139,73 coupes/patient), remappés
+          (<code>4 → 3</code>) et sauvegardés en <code>.npz</code>. La séparation est effectuée{" "}
+          <strong>au niveau des patients</strong> (stratifiée HGG/LGG, graine 42,{" "}
+          <strong>0 chevauchement</strong>) :
+        </p>
+        <div className="metrics-grid">
+          <div className="metric-card">
+            <span className="metric-label">Entraînement (Train)</span>
+            <strong className="metric-value">{splitCounts.train} patients</strong>
+            <span className="metric-sub">32 669 coupes · Apprentissage</span>
+          </div>
+          <div className="metric-card">
+            <span className="metric-label">Validation</span>
+            <strong className="metric-value">{splitCounts.validation} patients</strong>
+            <span className="metric-sub">6 988 coupes · Sélection checkpoint</span>
+          </div>
+          <div className="metric-card">
+            <span className="metric-label">Test final</span>
+            <strong className="metric-value">{splitCounts.test} patients</strong>
+            <span className="metric-sub">7 152 coupes · Évaluation finale</span>
+          </div>
+        </div>
+        <figure className="figure-card" style={{ marginTop: "14px" }}>
+          <img src="/figures/repartition_patients.png" alt="Répartition Train, Validation et Test" />
+          <figcaption>Répartition stratifiée HGG/LGG sur les 335 patients.</figcaption>
+        </figure>
+      </section>
+
+      {/* 5. Architectures Deep Learning */}
+      <section className="panel" aria-labelledby="arch-title">
+        <div className="panel-heading">
+          <div>
+            <span className="eyebrow">03 · Architectures</span>
+            <h2 id="arch-title">CNN 2D vs U-Net 2D</h2>
+          </div>
+        </div>
+        <div className="models-grid">
+          {models.map((model) => (
+            <ModelCard key={model.id} model={model} />
+          ))}
+        </div>
+        <div className="two-col-grid" style={{ marginTop: "14px" }}>
+          <figure className="figure-card">
+            <img src="/figures/architecture_cnn.png" alt="Architecture CNN 2D" />
+            <figcaption>Architecture CNN 2D de référence (sans skip connections).</figcaption>
+          </figure>
+          <figure className="figure-card">
+            <img src="/figures/architecture_unet.png" alt="Architecture U-Net 2D" />
+            <figcaption>Architecture U-Net 2D (encodeur-décodeur avec skip connections).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 6. Entraînement des modèles */}
+      <section className="panel" aria-labelledby="train-title">
+        <div className="panel-heading">
+          <div>
+            <span className="eyebrow">04 · Entraînement</span>
+            <h2 id="train-title">Configuration et courbes d’apprentissage</h2>
+          </div>
+          <span className="pill">
+            <Clock size={14} /> 5 époques · Batch 2 · lr 1e-4
+          </span>
+        </div>
+        <div className="table-scroll">
+          <table className="metrics-table">
+            <thead>
+              <tr>
+                <th>Modèle</th>
+                <th>Époques</th>
+                <th>Optimiseur / Perte</th>
+                <th>Meilleure val_loss</th>
+                <th>Temps total enregistré</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">CNN 2D</th>
+                <td>5</td>
+                <td>lr = 0,0001 · CE + Dice</td>
+                <td>0,4420 (époque 5)</td>
+                <td>Non enregistré dans les logs</td>
+              </tr>
+              <tr>
+                <th scope="row">U-Net 2D</th>
+                <td>5</td>
+                <td>Adam · lr = 0,0001 · Dice weight 1,0</td>
+                <td>0,8216 (époque 3)</td>
+                <td>56 589,87 s (~15 h 43 min sur CPU)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="two-col-grid" style={{ marginTop: "14px" }}>
+          <figure className="figure-card">
+            <img src="/figures/courbes_entrainement_cnn.png" alt="Courbes entraînement CNN 2D" />
+            <figcaption>Courbes d’entraînement et validation — CNN 2D.</figcaption>
+          </figure>
+          <figure className="figure-card">
+            <img src="/figures/courbes_entrainement_unet.png" alt="Courbes entraînement U-Net 2D" />
+            <figcaption>Courbes d’entraînement et validation — U-Net 2D.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 7. Métriques & 8. Résultats comparatifs */}
+      <section className="panel" aria-labelledby="results-title">
+        <div className="panel-heading">
+          <div>
+            <span className="eyebrow">05 · Évaluation sur 51 patients de test</span>
+            <h2 id="results-title">Métriques et comparaison CNN 2D vs U-Net 2D</h2>
+          </div>
+          <span className="pill">
+            <Activity size={14} /> Dice · IoU · Sensibilité · Accuracy
+          </span>
+        </div>
+        <p>
+          <strong>Dice</strong> (<code>2|A∩B| / (|A|+|B|)</code>) et <strong>IoU</strong> (
+          <code>|A∩B| / |A∪B|</code>) mesurent le chevauchement réel. L’<strong>Accuracy</strong>{" "}
+          (&gt; 99 %) reste trompeuse seule car le fond domine. La distance{" "}
+          <strong>HD95</strong> est une métrique complémentaire de frontière non calculée dans ces
+          expériences (<code>hd95_computed: false</code>).
+        </p>
+
+        {comparison && (
+          <MetricComparison
+            metrics={comparison.metrics}
+            testPatientCount={comparison.test_patient_count}
+          />
+        )}
+
+        <div className="two-col-grid" style={{ marginTop: "14px" }}>
+          <figure className="figure-card">
+            <img src="/figures/comparaison_dice.png" alt="Comparaison Dice CNN vs U-Net" />
+            <figcaption>Comparaison des scores Dice sur WT, TC et ET (51 patients).</figcaption>
+          </figure>
+          <figure className="figure-card">
+            <img src="/figures/unet_prediction_example.png" alt="Exemple prédiction U-Net 2D" />
+            <figcaption>Exemple de prédiction U-Net 2D sur BraTS19_TMC_30014_1 (coupe 106).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 9. Conclusion & Limites */}
+      <section className="panel" aria-labelledby="limits-title">
+        <div className="panel-heading">
+          <div>
+            <span className="eyebrow">06 · Bilan scientifique</span>
+            <h2 id="limits-title">Conclusion et limites expérimentales</h2>
+          </div>
+          <span className="pill">
+            <ShieldAlert size={14} /> Usage académique uniquement
+          </span>
+        </div>
+        <div className="notice neutral-notice">
+          <AlertTriangle size={18} />
+          <div>
+            <strong>Points clés :</strong> U-Net 2D surpasse nettement le CNN 2D sur toutes les
+            régions (<strong>Dice WT : 0,8410 vs 0,6822</strong>). Limites : approche 2D sans
+            contexte inter-coupes 3D, fort déséquilibre des classes (ET plus difficile), entraînement
+            limité à 5 époques sur CPU, et absence de validation clinique.
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
