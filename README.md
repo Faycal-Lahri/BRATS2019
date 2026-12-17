@@ -101,10 +101,10 @@ Values from `BRATS2019_Project/results/comparison/cnn_unet_comparison_report.jso
 ![Dice Comparison](report/figures/chapitre%206/comparaison_dice.png)
 *Dice score comparison between 2D CNN and 2D U-Net across WT, TC, and ET.*
 
-![NeuroSeg Home](Report\figures\chapitre 7\accueil_neuroseg.png)
+![NeuroSeg Home](report/figures/chapitre%207/accueil_neuroseg.png)
 *NeuroSeg web interface – Scientific overview.*
 
-![NeuroSeg Segmentation](Report\figures\chapitre 7\segmentation_resultat.png)
+![NeuroSeg Segmentation](report/figures/chapitre%207/segmentation_resultat.png)
 *NeuroSeg web interface – Interactive segmentation result.*
 
 ---
